@@ -22,8 +22,8 @@ Z-stack·단일 평면 촬영 분석과 장비(rig) 보정. 공통 데이터·�
 
 ## 실행·출력 규칙
 
-1. **저장소 루트에서 실행합니다:** `python3 src/<스크립트>.py …`. suite2p만
-   `datajoint` 환경 파이썬을 씁니다.
+1. **저장소 루트에서 실행합니다:** `python3 src/<스크립트>.py …`. 단일 평면 촬영의 suite2p 활성 확인은
+   [ImagingQC](../ImagingQC/README.md)에서 합니다.
 2. **출력 경로는 항상 인자로 줍니다.** 코드 옆(`src/`)에는 아무것도 쓰지 않습니다.
 3. **출력 위치 이름은 `<뿌리>/<스크립트 이름>/<동물>_<촬영일>_<라벨>/`입니다.**
    - 뿌리: 확정 결과는 `results/`, 시험은 `scratch/`. FOV 크기 측정만 예외로
@@ -102,19 +102,7 @@ python3 src/make_fov_projections.py \
     --output  results/make_fov_projections/ROS-2338_2026-09-11_mini2p
 ```
 
-### 5. suite2p
-
-```bash
-/home/jisooj/miniconda3/envs/datajoint/bin/python src/run_suite2p.py \
-    --session <session dir> --output results/run_suite2p/<동물>_<날짜>_<scan>
-python3 src/plot_suite2p_result.py --run results/run_suite2p/<동물>_<날짜>_<scan> \
-    --output results/plot_suite2p_result/<동물>_<날짜>_<scan>/summary.png
-```
-
-`datajoint` 환경(python 3.8, suite2p 0.14.6)이 필요합니다. paramset은 DB에서
-가져오고 `fs`·`nchannels`가 안 맞으면 실행하지 않고 중단합니다.
-
-### 6. 명세서 없는 / 다채널 스택
+### 5. 명세서 없는 / 다채널 스택
 
 ```bash
 python3 src/build_multichannel_volume.py --wavelength 920 --channel 0 \
@@ -128,7 +116,7 @@ python3 src/render_two_colour.py \
 identity를 스크립트 안에 명시적으로 선언하고 파일과 대조해 검증합니다. 채널이
 인터리브된 경우 분리한 뒤 동일한 레시피를 적용합니다.
 
-### 7. 오브젝티브 XY 캘리브레이션 측정
+### 6. 오브젝티브 XY 캘리브레이션 측정
 
 새 오브젝티브를 달았을 때. 같은 시야를 stage X만 움직여 4~5장 단일 평면으로
 찍으면(한 스텝이 시야의 절반쯤) 약 4분이면 끝납니다.
