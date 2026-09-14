@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Load `config/rig_geometry.json` so no script hardcodes a flip axis or pixel size.
+"""Load `src/rig_geometry.json` so no script hardcodes a flip axis or pixel size.
 
 Orientation is a property of the rig; XY calibration is a property of the
 objective. Resolve the objective from the manifest's `objective` key and look it
@@ -8,7 +8,7 @@ objective and is wrong for both 10x objectives.
 
     from rig_geometry import apply_rig_mirror, pixel_size_um, axial_fwhm_um
 
-Run as a script to print the sheet:  python3 scripts/rig_geometry.py
+Run as a script to print the sheet:  python3 src/rig_geometry.py
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
-CONFIG = Path(__file__).resolve().parents[1] / "config" / "rig_geometry.json"
+CONFIG = Path(__file__).resolve().parent / "rig_geometry.json"
 
 
 @lru_cache(maxsize=1)

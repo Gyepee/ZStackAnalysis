@@ -33,12 +33,12 @@ matplotlib.rcParams["font.family"] = "Arial"
 
 RIG_FLIP_AXIS = {"bench2p": 0, "mini2p": 1}  # 2-D (Y, X) images
 
-# The pixel size comes from config/rig_geometry.json, keyed by the manifest's
+# The pixel size comes from src/rig_geometry.json, keyed by the manifest's
 # `objective`. It is NOT derived from SI.hRoiManager.imagingFovUm, which is a
 # function of SI.objectiveResolution and therefore wrong on both rigs -- 5.02
 # um/px on mini2p against a true 1.61. Figures written before 2026-09-11 used
 # the recorded value, so both their headers and their scale bars are off by that
-# factor; they are listed in docs/pre_calibration_audit_2026-09-11.json.
+# factor; those runs were deleted on 2026-09-12 (see rules.md).
 import sys  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -89,6 +89,9 @@ def show(ax, image: np.ndarray, title: str, low: float = 1.0, high: float = 99.7
     ax.set_yticks([])
 
 
+from output_rules import check_output  # noqa: E402
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -102,6 +105,7 @@ def main() -> int:
     parser.add_argument("--block", type=int, default=250)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    args.output = check_output(args.output, __file__)
     args.output.mkdir(parents=True, exist_ok=True)
 
     manifest = json.loads((args.session / "collection_manifest.json").read_text())
@@ -123,7 +127,7 @@ def main() -> int:
     if not objective:
         raise SystemExit(
             f"{manifest['scan_id']}: manifest has no `objective`; run "
-            "scripts/backfill_objective_field.py first"
+            "src/backfill_objective_field.py first"
         )
     zoom = float(frame_data["SI.hRoiManager.scanZoomFactor"])
 

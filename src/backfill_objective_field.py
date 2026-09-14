@@ -20,7 +20,7 @@ that makes this record necessary.
 
 yoshikih's acquisitions (nikon_16x_0.8) are deliberately NOT touched: no
 collection manifest exists anywhere under that data root, and it is another
-operator's directory. That value is recorded in docs/ instead.
+operator's directory. That value is recorded in rig_facts.md instead.
 
 How it writes
 -------------
@@ -47,7 +47,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-RECORD_DIR = REPO / "curation_records" / "2026-09-11"
+RECORD_DIR = REPO / "evidence" / "backfill_objective_field" / datetime.now().strftime("%Y-%m-%d")
 
 MAIN_ROOT = Path("/datajoint-data/data/jisooj")
 QC_ROOT = MAIN_ROOT / "QC"
@@ -236,7 +236,7 @@ def main() -> int:
                 "reason": (
                     "No collection_manifest.json exists anywhere under "
                     "/datajoint-data/data/yoshikih, and it is another operator's "
-                    "data root. Recorded in docs/objective_calibration_2026-09-11.md "
+                    "data root. Recorded in ZStackAnalysis/rig_facts.md "
                     "instead."
                 ),
             },

@@ -19,7 +19,7 @@ Four panels:
 4. **Mean projection over the usable band** against the whole stack.
 
 The bench2p vertical mirror is applied. XY spacing comes from
-config/rig_geometry.json, not from SI.objectiveResolution.
+src/rig_geometry.json, not from SI.objectiveResolution.
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ import tifffile
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "src"))
 from rig_geometry import apply_rig_mirror, axial_fwhm_um  # noqa: E402
 
 CORR_USABLE = 0.2
@@ -71,13 +71,19 @@ def stretch(image: np.ndarray, low: float, high: float) -> np.ndarray:
     return np.clip((image - low) / (high - low), 0.0, 1.0)
 
 
+from output_rules import check_output  # noqa: E402
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scan", default="scan9G25Q5Z6")
     parser.add_argument("--volume-root", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True,
+                        help="results/inspect_stack/<animal>_<date>_<scan>/")
     parser.add_argument("--slab-um", type=float, default=40.0,
                         help="thickness in Y of the X-Z side view slab")
     args = parser.parse_args()
+    args.output = check_output(args.output, __file__)
 
     run_dir = next(args.volume_root.glob(f"*_{args.scan}"))
     provenance = json.loads((run_dir / "provenance.json").read_text())
@@ -189,7 +195,8 @@ def main() -> int:
         f"field {width * px:.0f} µm",
         fontsize=11)
     fig.tight_layout(rect=(0, 0, 1, 0.965))
-    out = HERE / f"inspect_{args.scan}.png"
+    args.output.mkdir(parents=True, exist_ok=True)
+    out = args.output / f"inspect_{args.scan}.png"
     fig.savefig(out, dpi=140)
     print(f"  -> {out.relative_to(REPO)}")
     return 0

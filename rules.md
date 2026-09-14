@@ -1,8 +1,10 @@
-# Decisions and open questions
+# Rules — what this department has decided
 
-What was settled, what it rests on, and what is still open. Findings per session
-are in [SESSION_FINDINGS.md](SESSION_FINDINGS.md); the numbers to use are in
-[RIG_REFERENCE.md](RIG_REFERENCE.md).
+Intent: settled decisions and the reasoning they rest on. Change only by a
+user decision, and add the date. What is still open is in
+[open_questions.md](open_questions.md); measured rig values are in
+[rig_facts.md](rig_facts.md); per-session findings are in
+[session_findings.md](session_findings.md).
 
 ## Settled 2026-09-11
 
@@ -11,14 +13,14 @@ does not track the mounted objective — 39.8402 appears in every bench2p TIFF
 from every operator, before and after objective changes — so it is the
 nikon_16x calibration and is wrong for the 10× objectives by 1.55×. Measured:
 **1.13 µm/px at zoom 2.5, ±3%, a field of about 580 µm**. Evidence and method in
-[evidence/xy_calibration_2026-09-11/](evidence/xy_calibration_2026-09-11/).
+[evidence/measure_xy_calibration/ROS-2338_2026-09-11_nikon-10x-0.3/](evidence/measure_xy_calibration/ROS-2338_2026-09-11_nikon-10x-0.3/).
 
 **Calibration is a property of the objective, not the rig.** A pixel size is
-looked up from `(objective, zoom)` in `config/rig_geometry.json` and nowhere
+looked up from `(objective, zoom)` in `src/rig_geometry.json` and nowhere
 else. No analysis script carries one of its own.
 
 **`objective` is recorded in the manifest.** Backfilled into all 39 manifests
-that existed, with byte-exact before snapshots in `curation_records/`. It is an
+that existed, with byte-exact before snapshots in `evidence/backfill_objective_field/2026-09-11/`. It is an
 operator statement, not a measurement, and is not recoverable from the data.
 
 **Method pair: A and C, with B as the historical reference.** A (oblique MIP)
@@ -37,10 +39,11 @@ highest intensity of their day have had no usable plane.
 **Legacy results deleted; the recipe kept.** 8 GB of analysis runs, all computed
 on the wrong XY calibration, are gone. Recomputing is cheaper than reading
 around them. The three modules that were actually executed are vendored into
-`scripts/pipeline/` and frozen; everything else in that tree was output.
+`src/frozen_pipeline/` and frozen; everything else in that tree was output.
 
-**Code in `scripts/`, results in `runs/`.** Output paths are required arguments,
-so nothing writes next to the code.
+**Code in `src/`; output goes to `results/`, `scratch/` or `evidence/` as
+`<script>/<animal>_<date>_<label>/`.** Enforced by `src/output_rules.py`; the
+rule is in the README. (Revised 2026-09-14 from `scripts/` and `runs/`.)
 
 **thorlabs_10x_0.5 is `substituted`, not `assumed`.** Its pixel size is the
 measured nikon_10x_0.3 value standing in, on the grounds that two nominally 10×
@@ -51,58 +54,20 @@ bench2p acquisition up to 2026-09-08 depends on it.
 
 **Every jisooj bench2p acquisition lives in `QC/`; the main root holds behaviour
 sessions only.** 54 folders moved: 38 without a manifest
-([bench2p_tif_only_relocation.json](../curation_records/2026-09-14/bench2p_tif_only_relocation.json))
+([record](evidence/backfill_collection_manifest/2026-09-14/bench2p_tif_only_relocation.json))
 and 16 with one
-([bench2p_with_manifest_relocation.json](../curation_records/2026-09-14/bench2p_with_manifest_relocation.json)).
+([record](evidence/relocate_bench2p_with_manifest/2026-09-14/bench2p_with_manifest_relocation.json)).
 None was ingested. Read raw z stacks with `--data-root /datajoint-data/data/jisooj/QC`.
 
 **Where a manifest contradicts the TIFF header, the header wins** for
 `acquisition_type` (`SI.hStackManager.enable`) and `z_stack.start_um`/`end_um`
 (`SI.hMotors.samplePosition` Z, end = start + (slices − 1) × step). Corrections
-are text edits with before bytes kept in `curation_records/<date>/before/` and a
+are text edits with before bytes kept in `evidence/<script>/<date>/before/` and a
 `manifest_origin` block in the manifest. `objective` stays an operator statement.
 
 **`JJ_ROS-3338_2026-08-21_scan9G1T9SOK` is ROS-2335 in its name too.** Folder
 and TIFF renamed; the header never held the label. This supersedes the
 38-folder record's note that names keep ROS-3338.
-
-## Open
-
-**The rig collection tool writes wrong manifests.** On 2026-09-11 it wrote
-`zstack_imaging` for five single-plane recordings and left Z start/end empty on
-four stacks whose header has them. Until the tool is fixed, check every new
-bench2p manifest against its header.
-
-**Measure thorlabs_10x_0.5 on the next cohort.** Operator decision, 2026-09-12.
-Until then, say "substituted" rather than "measured" in any claim that depends
-on it. The acquisition takes about four minutes:
-
-```bash
-# four or five single-plane recordings, same field, stage moved in X only,
-# steps of roughly half a field, nothing else touched. Then:
-python3 scripts/measure_xy_calibration.py \
-    --data-root <root> --animal <id> --date <date> \
-    --scans <five scan ids> --objective thorlabs_10x_0.5 \
-    --output docs/evidence/xy_calibration_<date>
-```
-
-It reproduces the 2026-09-11 result exactly on the original series, so a
-matching answer there validates the run.
-
-**Why the September decline happened.** Usable depth tracks objective NA
-(164–202 µm at NA 0.8, 35 µm at NA 0.5, 0–26 µm at NA 0.3), and aeltona's NA 0.8
-stack on the same rig on the same day as jisooj's NA 0.3 stacks makes that
-nearly controlled. **But the collapse predates the objective change**: 2026-09-08
-already lost most of its depth on the same NA 0.5 objective that gave 134 µm a
-week earlier. Two factors, and neither explains the other. Separating them needs
-the same field imaged twice on one day with two objectives.
-
-**Whether the streaking is optics or motion, per stack.** At NA 0.3 the axial
-PSF is 16.8 µm — about eight planes at a 2 µm step — so streaking of that extent
-is optics. At NA 0.5 it is 5.9 µm, so the 2026-08-27 streaking across ~198 µm is
-real motion. The discriminator is that a cell's lateral centroid versus z does
-not depend on PSF width: centroid wander measures motion, axial FWHM measures
-optics. Not yet implemented.
 
 ## Things worth not rediscovering
 

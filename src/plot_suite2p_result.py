@@ -33,11 +33,16 @@ def show(ax, image, title, low=1.0, high=99.7, cmap="gray"):
     ax.set_yticks([])
 
 
+from output_rules import check_output  # noqa: E402
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", type=Path, required=True)
-    parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument("--output", type=Path, required=True,
+                        help="results/plot_suite2p_result/<animal>_<date>_<scan>/summary.png")
     args = parser.parse_args()
+    args.output = check_output(args.output, __file__)
 
     plane = args.run / "suite2p" / "plane0"
     ops = np.load(plane / "ops.npy", allow_pickle=True).item()
@@ -163,7 +168,8 @@ def main() -> int:
         fontsize=10,
     )
     figure.tight_layout(rect=(0.0, 0.0, 1.0, 0.88))
-    output = args.output or HERE / f"suite2p_{manifest['scan_id']}_summary.png"
+    output = args.output
+    output.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(output, dpi=150, facecolor="white")
     plt.close(figure)
 

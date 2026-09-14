@@ -24,8 +24,10 @@ DataLibrary holds shared aligned inputs when applicable; raw Z-stack inputs stil
   the pipeline/configuration. Treat outputs from different developing pipeline
   versions as different methods unless equivalence has been explicitly tested.
   State all such differences in the comparison.
-- Code lives in `scripts/`, results in `runs/<date>_<rig>_<what>/`, references in
-  `docs/`. Output paths are explicit arguments; nothing writes next to the code.
+- Layout and the run/output rule are in README.md ("무엇이 어디 있나", "실행·출력
+  규칙"): code in `src/`, output under `results|scratch|evidence/<script>/<animal>_<date>_<label>/`,
+  enforced by `src/output_rules.py`. Decisions are in `rules.md`, open items in
+  `open_questions.md`.
 - Keep development runs, figures, and experimental methods in this project.
 - Do not write development artifacts back into LabGraph.
 - LabGraph receives only a deliberately selected, tested final integration.
@@ -52,9 +54,9 @@ DataLibrary holds shared aligned inputs when applicable; raw Z-stack inputs stil
   a reproduction that adds the flip differs from the archived PNG by exactly
   that mirror, which is expected rather than a reproduction failure.
 - Rig orientation, objective and NA, XY calibration and stage coordinates have a
-  single source: `config/rig_geometry.json` (load it via
-  `scripts/rig_geometry.py`; never hardcode a flip axis or a pixel size) and its
-  reference sheet `docs/RIG_REFERENCE.md`. `SI.objectiveResolution` is wrong on
+  single source: `src/rig_geometry.json` (load it via
+  `src/rig_geometry.py`; never hardcode a flip axis or a pixel size) and its
+  reference sheet `rig_facts.md`. `SI.objectiveResolution` is wrong on
   both rigs and does not track the mounted objective — do not use it.
 - The objective determines the axial PSF, which scales as 1/NA². State the
   objective and its axial FWHM before calling anything axial streaking, and

@@ -14,7 +14,7 @@ ROS-2338, 2026-09-11, bench2p, objective **nikon_10x_0.3** (NA 0.3), 100 slices
 x 2 um, 512x512. The objective differs from every earlier jisooj stack
 (thorlabs_10x_0.5) and its axial FWHM is 16.8 um against 5.9 um, so these
 volumes are NOT directly comparable to 2026-09-08 by eye. See
-docs/RIG_REFERENCE.md section 3.
+rig_facts.md section 3.
 
 | scan       | zoom | z range (relative)      | frames/slice |
 |------------|------|-------------------------|--------------|
@@ -27,7 +27,7 @@ docs/RIG_REFERENCE.md section 3.
 Pipeline identity
 -----------------
 The frozen bench2p single-stack recipe, imported unmodified from
-`scripts/pipeline/`:
+`src/frozen_pipeline/`:
 
   1. per-slice frame-stability filter   (mean_stack_frame_filtered)
   2. cumulative cross-plane XY registration (apply_cross_plane_registration)
@@ -37,7 +37,7 @@ Unlike the 2026-09-10 QC run, no gate is bypassed: `setup` resolves to
 
 What differs from every previous run in this project
 ----------------------------------------------------
-**XY voxel spacing comes from `config/rig_geometry.json`, not from
+**XY voxel spacing comes from `src/rig_geometry.json`, not from
 `SI.objectiveResolution`.** The recorded constant 39.8402 is the nikon_16x
 calibration and is wrong for this objective by a factor of 1.55, so every
 earlier volume in this project carries an XY spacing too small by that much.
@@ -63,9 +63,9 @@ import tifffile
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "src"))
 
-from pipeline.bench2p_zstack import (  # noqa: E402
+from frozen_pipeline.bench2p_zstack import (  # noqa: E402
     discover_stack_tif,
     parse_stack_metadata,
     sha256_file,
@@ -73,7 +73,7 @@ from pipeline.bench2p_zstack import (  # noqa: E402
     write_json,
     write_ome_volume,
 )
-from pipeline.bench2p_zstack_single import (  # noqa: E402
+from frozen_pipeline.bench2p_zstack_single import (  # noqa: E402
     apply_cross_plane_registration,
     mean_stack_frame_filtered,
 )
@@ -210,8 +210,8 @@ def build(
         "schema_version": "zstack_analysis.dev.zstack_volume.v2",
         "pipeline": "bench2p_zstack_single recipe (frame-stability filter + "
         "cumulative cross-plane XY registration), XY spacing from "
-        "config/rig_geometry.json rather than SI.objectiveResolution",
-        "pipeline_source": "scripts/pipeline (frozen legacy recipe)",
+        "src/rig_geometry.json rather than SI.objectiveResolution",
+        "pipeline_source": "src/frozen_pipeline (frozen legacy recipe)",
         "analysis_state": "exploratory",
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "animal_id": animal,
@@ -280,11 +280,14 @@ def build(
     return run_dir
 
 
+from output_rules import check_output  # noqa: E402
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-root", type=Path, required=True,
                         help="run directory to write volumes into, "
-                             "conventionally runs/<date>_<rig>_<what>/volumes")
+                             "results/build_volumes/<animal>_<date>_<label>")
     parser.add_argument("--scans", nargs="*", default=SCANS)
     parser.add_argument("--data-root", type=Path, default=DATA_ROOT)
     parser.add_argument("--animal", default=ANIMAL)
@@ -295,6 +298,7 @@ def main() -> int:
              "resolves to 'unknown', so pass it explicitly for those",
     )
     args = parser.parse_args()
+    args.output_root = check_output(args.output_root, __file__)
     for scan_id in args.scans:
         build(
             scan_id, args.output_root,

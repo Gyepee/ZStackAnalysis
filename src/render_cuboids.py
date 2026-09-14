@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render cuboid views of all five 2026-09-11 volumes, for the record.
 
-Two methods, kept as a complementary pair (see docs/OBSERVATIONS_2026-09-11.md):
+Two methods, kept as a complementary pair (see rules.md, "Method pair"):
 
 * **A — oblique MIP.** Brightness is real signal; no occlusion, so no depth
   ordering, and the maximum along each ray is almost always a superficial voxel.
@@ -42,7 +42,7 @@ import tifffile
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "src"))
 
 from rig_geometry import apply_rig_mirror, axial_fwhm_um  # noqa: E402
 from scipy import ndimage  # noqa: E402
@@ -60,8 +60,8 @@ from cuboid_methods import (  # noqa: E402
     mip_rgba,
     to_rgba,
 )
-from pipeline.bench2p_zstack import make_projections  # noqa: E402
-from pipeline.bench2p_zstack_sideview import (  # noqa: E402
+from frozen_pipeline.bench2p_zstack import make_projections  # noqa: E402
+from frozen_pipeline.bench2p_zstack_sideview import (  # noqa: E402
     _crop_and_pad_cuboid_render,
     cuboid_edge_mask,
 )
@@ -435,6 +435,9 @@ def draw_grid(results: list[dict], output: Path) -> None:
     fig.savefig(output, dpi=140)
 
 
+from output_rules import check_output  # noqa: E402
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--volume-root", type=Path, required=True)
@@ -445,6 +448,7 @@ def main() -> int:
              "alpha composite) and C (depth-compensated); default AC",
     )
     args = parser.parse_args()
+    args.output = check_output(args.output, __file__)
     methods = tuple(c for c in args.methods.upper() if c in METHOD_LABELS)
     if not methods:
         raise SystemExit(f"no known method in {args.methods!r}; pick from A, B, C")

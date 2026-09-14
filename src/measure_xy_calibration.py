@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Measure an objective's XY pixel size from a stage translation series.
 
-This is how `config/rig_geometry.json` gets a `status: measured` entry. It was
+This is how `src/rig_geometry.json` gets a `status: measured` entry. It was
 run for nikon_10x_0.3 on 2026-09-11 and gave 1.13 um/px at zoom 2.5; run it
 again per objective, which is what thorlabs_10x_0.5 is still waiting for.
 
@@ -166,6 +166,9 @@ def mosaic(images: np.ndarray, motor_x: np.ndarray, um_per_px: float) -> np.ndar
     return np.divide(total, count, out=np.zeros_like(total), where=count > 0)
 
 
+from output_rules import check_output  # noqa: E402
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-root", type=Path, required=True)
@@ -175,9 +178,10 @@ def main() -> int:
                         help="the translation series, any order")
     parser.add_argument("--objective", required=True,
                         help="the objective being calibrated, as named in "
-                             "config/rig_geometry.json")
+                             "src/rig_geometry.json")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    args.output = check_output(args.output, __file__, roots=("evidence", "scratch"))
     args.output.mkdir(parents=True, exist_ok=True)
 
     rig = objective_spec(args.objective)["rig"]
@@ -327,7 +331,7 @@ def main() -> int:
         },
         "figures": {"ncc_curves": str(curves_path), "mosaic": str(mosaic_path)},
         "next_step": "copy um_per_px and reference_zoom into the objective's "
-        "xy_calibration block in config/rig_geometry.json with status 'measured'",
+        "xy_calibration block in src/rig_geometry.json with status 'measured'",
     }
     (args.output / "xy_calibration.json").write_text(
         json.dumps(provenance, indent=2) + "\n")

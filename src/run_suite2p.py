@@ -63,6 +63,9 @@ def fetch_paramset(idx: int) -> dict:
     }
 
 
+from output_rules import check_output  # noqa: E402
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--session", type=Path, default=DEFAULT_SESSION)
@@ -78,6 +81,7 @@ def main() -> int:
         "shared /datajoint-data-2/tmp from dj_local_conf.",
     )
     args = parser.parse_args()
+    args.output = check_output(args.output, __file__)
 
     manifest = json.loads((args.session / "collection_manifest.json").read_text())
     tif_name = manifest["collected_files"]["name"]

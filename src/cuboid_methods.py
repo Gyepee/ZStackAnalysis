@@ -17,7 +17,7 @@ C -- depth-compensated alpha: per-plane depth gain instead of a global
 
 This is a library: the renderers import from it and it has no entry point of
 its own. The per-rig mirror and the XY calibration are NOT here -- they live in
-config/rig_geometry.json, read through scripts/rig_geometry.py. An earlier
+src/rig_geometry.json, read through src/rig_geometry.py. An earlier
 version carried its own RIG_PIXEL_SIZE_FACTOR holding the 16/10 prediction
 (1.165 um/px at zoom 2.5); the measured value is 1.13 and that helper was
 removed on 2026-09-12 so there is only one calibration path.
@@ -49,10 +49,10 @@ REPO = Path(__file__).resolve().parents[1]
 # function used here, so the import now points at the originals and the extra
 # copy is out of the execution path entirely.
 
-from pipeline.bench2p_zstack import (  # noqa: E402
+from frozen_pipeline.bench2p_zstack import (  # noqa: E402
     make_projections,
 )
-from pipeline.bench2p_zstack_sideview import (  # noqa: E402
+from frozen_pipeline.bench2p_zstack_sideview import (  # noqa: E402
     _crop_and_pad_cuboid_render,
     alpha_composite_volume,
     cuboid_edge_mask,

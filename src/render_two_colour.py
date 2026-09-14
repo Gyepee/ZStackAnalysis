@@ -61,7 +61,7 @@ from skimage.registration import phase_cross_correlation
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "src"))
 
 from rig_geometry import apply_rig_mirror  # noqa: E402
 from cuboid_methods import (  # noqa: E402
@@ -71,7 +71,7 @@ from cuboid_methods import (  # noqa: E402
     IMPROVED_DISPLAY,
     depth_compensated_normalize,
 )
-from pipeline.bench2p_zstack_sideview import (  # noqa: E402
+from frozen_pipeline.bench2p_zstack_sideview import (  # noqa: E402
     _crop_and_pad_cuboid_render,
     cuboid_edge_mask,
     normalize_volume_for_display,
@@ -228,12 +228,16 @@ def render(green_volume, magenta_volume, spacing, config, method):
     }
 
 
+from output_rules import check_output  # noqa: E402
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--volume-root", type=Path, required=True)
     parser.add_argument("--bridge-root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    args.output = check_output(args.output, __file__)
     args.output.mkdir(parents=True, exist_ok=True)
 
     green, green_prov = load(args.volume_root / "ROS-2349_2026-09-11_920nm_ch3")

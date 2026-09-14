@@ -63,16 +63,16 @@ SCRATCH = Path(
         "6e9e28f6-9045-4c86-b0f0-5563741e4edc/scratchpad",
     )
 )
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "src"))
 
-from pipeline.bench2p_zstack import (  # noqa: E402
+from frozen_pipeline.bench2p_zstack import (  # noqa: E402
     StackMetadata,
     sha256_file,
     write_csv,
     write_json,
     write_ome_volume,
 )
-from pipeline.bench2p_zstack_single import (  # noqa: E402
+from frozen_pipeline.bench2p_zstack_single import (  # noqa: E402
     apply_cross_plane_registration,
     mean_stack_frame_filtered,
 )
@@ -229,6 +229,9 @@ def make_metadata(source: Path, info: dict, pixel_um: float, z_um: list) -> Stac
     )
 
 
+from output_rules import check_output  # noqa: E402
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--wavelength", default="920", choices=["920", "1050"])
@@ -237,6 +240,7 @@ def main() -> int:
     parser.add_argument("--output-root", type=Path, required=True,
                         help="run directory to write volumes into")
     args = parser.parse_args()
+    args.output_root = check_output(args.output_root, __file__)
 
     spec = IDENTITY["stacks"][args.wavelength]
     source = SESSION / spec["file"]
@@ -383,7 +387,7 @@ def main() -> int:
         },
     }
     write_json(run_dir / "provenance.json", provenance)
-    write_json(HERE / "identity.json", IDENTITY)
+    write_json(args.output_root.parent / "identity.json", IDENTITY)
     print(f"  done -> {volume_path.name}  drift p95 {drift_p95:.3f} px "
           f"({provenance['qc']['overall']}), kept {kept.mean():.1f}/"
           f"{metadata.frames_per_slice}")
