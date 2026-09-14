@@ -1,5 +1,9 @@
 # ZStackAnalysis working rules
 
+Follow ../AGENTS.md. Shared data/config access starts at ../DataGovernance/README.md.
+Read the rig reference for Z-stack work; keep local calibration evidence and analysis outputs here.
+DataLibrary holds shared aligned inputs when applicable; raw Z-stack inputs still follow the data address book.
+
 - The highest-priority requirement for every analysis run is explicit identity
   and provenance. Record the animal ID, acquisition date, scan ID, session ID,
   authoritative source path, source channel when applicable, and source file
@@ -20,12 +24,39 @@
   the pipeline/configuration. Treat outputs from different developing pipeline
   versions as different methods unless equivalence has been explicitly tested.
   State all such differences in the comparison.
+- Code lives in `scripts/`, results in `runs/<date>_<rig>_<what>/`, references in
+  `docs/`. Output paths are explicit arguments; nothing writes next to the code.
 - Keep development runs, figures, and experimental methods in this project.
 - Do not write development artifacts back into LabGraph.
 - LabGraph receives only a deliberately selected, tested final integration.
+- Judge a stack by frame-to-frame correlation, not by how bright a projection
+  looks. Below about 0.2 no registration estimate and no reconstruction means
+  anything, and drift figures computed there measure noise. Report the usable
+  depth alongside any claim about a stack.
 - The default baseline is per-plane pixelwise median over all usable frames.
 - Frame-to-median correlations are descriptive QC; do not silently reject frames.
 - Produce mean projections as the primary view and maximum projections only as a
   clearly labeled comparison.
 - Never call this workflow axial-motion or 3-D motion correction.
 - Preserve ScanImage Z coordinates and physical voxel spacing in outputs.
+- Raw TIFFs are saved mirrored, on a different axis per rig: bench2p is flipped
+  vertically (flip Y, `axis=1` of a Z-Y-X volume) and mini2p is flipped
+  horizontally (flip X, `axis=2`). This holds for every TIFF from each rig and is
+  recorded nowhere in the ScanImage metadata or the collection manifest. Resolve
+  the rig (`setup_type` in `collection_manifest.json`; the ScanImage
+  cfg/usr filename path is only a fallback and resolves to `unknown` for the QC
+  config) and apply the flip before rendering, comparing, or making any
+  left/right or dorsal/ventral statement. Because the two rigs mirror on
+  different axes, an uncorrected cross-rig comparison shows artifactual
+  structural differences. Renders produced before 2026-09-10 are uncorrected;
+  a reproduction that adds the flip differs from the archived PNG by exactly
+  that mirror, which is expected rather than a reproduction failure.
+- Rig orientation, objective and NA, XY calibration and stage coordinates have a
+  single source: `config/rig_geometry.json` (load it via
+  `scripts/rig_geometry.py`; never hardcode a flip axis or a pixel size) and its
+  reference sheet `docs/RIG_REFERENCE.md`. `SI.objectiveResolution` is wrong on
+  both rigs and does not track the mounted objective — do not use it.
+- The objective determines the axial PSF, which scales as 1/NA². State the
+  objective and its axial FWHM before calling anything axial streaking, and
+  never compare streaking across acquisitions with different objectives without
+  dividing that out.

@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "created_at": "2026-09-11 19:41:27.991",
+  "setup_type": "mini2p",
+  "animal_id": "ROS-2338",
+  "scan_id": "9G25W24S",
+  "acquisition_type": "fov_qc",
+  "session_timestamp": "2026-09-11 19:41:24.950",
+  "z_stack": {
+    "enabled": false
+  },
+  "motor_position": {
+    "sample_relative_um": [
+      19.998600000000806,
+      -19.998499999997875,
+      39.988499999999476
+    ],
+    "axes_um": [
+      9680.2168,
+      19379.642900000003,
+      7900.2086
+    ]
+  },
+  "laser_power": {
+    "beams": {
+      "name": "920nm AOM",
+      "power_fraction": 1,
+      "power_percent": 100,
+      "power_z_adjust": "None",
+      "length_constant_um": null,
+      "stack_start_power_fraction": [],
+      "stack_end_power_fraction": []
+    }
+  },
+  "collected_files": {
+    "name": "scan9G25W24S_JJ_ROS-2338_02031.tif",
+    "bytes": 4.67118096E+8
+  }
+}

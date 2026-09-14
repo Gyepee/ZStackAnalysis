@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "created_at": "2026-09-08 11:35:22.135",
+  "setup_type": "bench2p",
+  "animal_id": "ROS-2338",
+  "scan_id": "9G23WITP",
+  "acquisition_type": "zstack_imaging",
+  "session_timestamp": "2026-09-08 11:35:16.430",
+  "z_stack": {
+    "enabled": true,
+    "definition": "uniform",
+    "mode": "slow",
+    "actuator": "motor",
+    "fast_waveform": "step",
+    "start_um": 1337.469,
+    "end_um": 1535.469,
+    "step_um": 2,
+    "num_slices": 100,
+    "frames_per_slice": 60,
+    "num_volumes": 1,
+    "return_home": true,
+    "centered": false,
+    "close_shutter_between_slices": false,
+    "use_start_end_powers": true
+  },
+  "laser_power": {
+    "beams": [
+      {
+        "name": "920nm Toptica",
+        "power_fraction": 0.37,
+        "power_percent": 37,
+        "power_z_adjust": "Function",
+        "length_constant_um": null,
+        "stack_start_power_fraction": [],
+        "stack_end_power_fraction": [],
+        "power_z_lut_source": ""
+      },
+      {
+        "name": "1050nm Toptica",
+        "power_fraction": 0.05,
+        "power_percent": 5,
+        "power_z_adjust": "None",
+        "length_constant_um": null,
+        "stack_start_power_fraction": [],
+        "stack_end_power_fraction": [],
+        "power_z_lut_source": ""
+      }
+    ]
+  },
+  "collected_files": {
+    "name": "scan9G23WITP_JJ_ROS-2338_02028.tif",
+    "bytes": 3160148752.0
+  }
+}

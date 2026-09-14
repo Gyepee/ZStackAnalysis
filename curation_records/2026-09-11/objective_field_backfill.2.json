@@ -1,0 +1,108 @@
+{
+  "schema_version": "zstack_analysis.collection_manifest_objective_backfill.v1",
+  "recorded_at_utc": "2026-09-11T18:18:26.565360+00:00",
+  "evidence_source": "operator_statement",
+  "evidence_note": "Objective per rig and date stated by the operator on 2026-09-11. Not a measurement and not recoverable from the TIFFs: SI.objectiveResolution is 39.8402 in every bench2p file regardless of the mounted objective.",
+  "field_added": "objective",
+  "rules": [
+    {
+      "setup": "bench2p",
+      "date_max": "2026-09-08",
+      "objective": "thorlabs_10x_0.5"
+    },
+    {
+      "setup": "bench2p",
+      "date_min": "2026-09-11",
+      "objective": "nikon_10x_0.3"
+    },
+    {
+      "setup": "mini2p",
+      "objective": "mini2p_3x_0.45"
+    }
+  ],
+  "not_touched": {
+    "yoshikih": {
+      "objective": "nikon_16x_0.8",
+      "reason": "No collection_manifest.json exists anywhere under /datajoint-data/data/yoshikih, and it is another operator's data root. Recorded in docs/objective_calibration_2026-09-11.md instead."
+    },
+    "sessions_without_manifests": "897 session directories under the jisooj data root have no collection_manifest.json at all, including the 2026-08-27 stacks scan9G1WRV2H and scan9G1WRZL6. Creating manifests is a separate task and is out of scope here."
+  },
+  "write_method": "Single-line insertion after the setup_type line, copying that line's indentation, colon spacing and line ending. No JSON round trip, so float repr, key order, BOM and CRLF are preserved byte-for-byte.",
+  "sessions": [
+    {
+      "session_dir": "JJ_ROS-2338_2026-09-11_scan9G25VAX6_sess9G25VAX6",
+      "data_root": "QC",
+      "animal_id": "ROS-2338",
+      "date": "2026-09-11",
+      "scan_id": "9G25VAX6",
+      "setup_type": "mini2p",
+      "acquisition_type": "fov_qc",
+      "manifest_path": "/datajoint-data/data/jisooj/QC/JJ_ROS-2338_2026-09-11_scan9G25VAX6_sess9G25VAX6/collection_manifest.json",
+      "action": "inserted",
+      "objective_after": "mini2p_3x_0.45",
+      "manifest_sha256_before": "31675962ee96bd62037e9446fa03bceb2f0d5f42695e70fa410968d56ed5deee",
+      "manifest_sha256_after": "f947902d2c469b47214579cecadf135c26e8c34ea58542c2b9d669a30a4cb492",
+      "snapshot": "curation_records/2026-09-11/before/9G25VAX6.json"
+    },
+    {
+      "session_dir": "JJ_ROS-2338_2026-09-11_scan9G25VDIC_sess9G25VDIC",
+      "data_root": "QC",
+      "animal_id": "ROS-2338",
+      "date": "2026-09-11",
+      "scan_id": "9G25VDIC",
+      "setup_type": "mini2p",
+      "acquisition_type": "zstack_imaging",
+      "manifest_path": "/datajoint-data/data/jisooj/QC/JJ_ROS-2338_2026-09-11_scan9G25VDIC_sess9G25VDIC/collection_manifest.json",
+      "action": "inserted",
+      "objective_after": "mini2p_3x_0.45",
+      "manifest_sha256_before": "2f579cb3a7e63da930bd2ce72d61961fd39004a74a77adf9094973010822bc62",
+      "manifest_sha256_after": "0f5c0e100a5cd499fcac187a15e2bcf3f994df8c58e3a48fef343071436fe5c4",
+      "snapshot": "curation_records/2026-09-11/before/9G25VDIC.json"
+    },
+    {
+      "session_dir": "JJ_ROS-2338_2026-09-11_scan9G25VJCZ_sess9G25VJCZ",
+      "data_root": "QC",
+      "animal_id": "ROS-2338",
+      "date": "2026-09-11",
+      "scan_id": "9G25VJCZ",
+      "setup_type": "mini2p",
+      "acquisition_type": "fov_qc",
+      "manifest_path": "/datajoint-data/data/jisooj/QC/JJ_ROS-2338_2026-09-11_scan9G25VJCZ_sess9G25VJCZ/collection_manifest.json",
+      "action": "inserted",
+      "objective_after": "mini2p_3x_0.45",
+      "manifest_sha256_before": "ddc30b780864d10d747669552832931e773443c86eb5c94d775d6e556734922d",
+      "manifest_sha256_after": "cdd3765b0d3305a70373f926a070918c25bdeb62be054165035c7139b2436090",
+      "snapshot": "curation_records/2026-09-11/before/9G25VJCZ.json"
+    },
+    {
+      "session_dir": "JJ_ROS-2338_2026-09-11_scan9G25VME0_sess9G25VME0",
+      "data_root": "QC",
+      "animal_id": "ROS-2338",
+      "date": "2026-09-11",
+      "scan_id": "9G25VME0",
+      "setup_type": "mini2p",
+      "acquisition_type": "fov_qc",
+      "manifest_path": "/datajoint-data/data/jisooj/QC/JJ_ROS-2338_2026-09-11_scan9G25VME0_sess9G25VME0/collection_manifest.json",
+      "action": "inserted",
+      "objective_after": "mini2p_3x_0.45",
+      "manifest_sha256_before": "56938346cfc74ed0e52c3aec22a5ed6d004231b561bd63d202ca808e5e586c8c",
+      "manifest_sha256_after": "6b9f112c65b8e2f5f5bfe97e925ca03fa67654201862e5cdef02fd13fc536fa3",
+      "snapshot": "curation_records/2026-09-11/before/9G25VME0.json"
+    },
+    {
+      "session_dir": "JJ_ROS-2338_2026-09-11_scan9G25W24S_sess9G25W24S",
+      "data_root": "QC",
+      "animal_id": "ROS-2338",
+      "date": "2026-09-11",
+      "scan_id": "9G25W24S",
+      "setup_type": "mini2p",
+      "acquisition_type": "fov_qc",
+      "manifest_path": "/datajoint-data/data/jisooj/QC/JJ_ROS-2338_2026-09-11_scan9G25W24S_sess9G25W24S/collection_manifest.json",
+      "action": "inserted",
+      "objective_after": "mini2p_3x_0.45",
+      "manifest_sha256_before": "8e8be51e669dbe36cd106632e54cf30e52f01f17eb93a3280b37579c0f8ffdf7",
+      "manifest_sha256_after": "3ec4ac2e8e8cf58526e840a317f10a101fdb55c944bd9fd80cd2838a4a8ba623",
+      "snapshot": "curation_records/2026-09-11/before/9G25W24S.json"
+    }
+  ]
+}

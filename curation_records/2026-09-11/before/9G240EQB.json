@@ -1,0 +1,71 @@
+﻿{
+    "schema_name":  "scanimage_collection_manifest",
+    "schema_version":  "1.0",
+    "created_at":  "2026-09-08 15:56:32.574",
+    "finalized_at":  "2026-09-08 15:58:54.863",
+    "collection_status":  "finalized",
+    "setup_type":  "mini2p",
+    "animal_id":  "ROS-2338",
+    "scan_id":  "9G240EQB",
+    "behavior_protocol":  "GoalTraining_B2B_GUI",
+    "acquisition_type":  "behavior_only",
+    "session_timestamp":  "2026-09-08 15:56:22.232",
+    "collection_purpose":  "unspecified",
+    "data_use_notes":  "",
+    "laser_power":  {
+                        "beams":  {
+                                      "index":  1,
+                                      "name":  "920nm AOM",
+                                      "power_fraction":  0,
+                                      "power_percent_legacy":  0,
+                                      "power_fraction_limit":  1,
+                                      "power_watt_lut":  [
+                                                             [
+                                                                 0,
+                                                                 0
+                                                             ],
+                                                             [
+                                                                 1,
+                                                                 0.1
+                                                             ]
+                                                         ]
+                                  },
+                        "tiff_header_source":  "scan9G240EQB_JJ_ROS-2338_02030.tif",
+                        "tiff_header_nonzero_power_detected":  false,
+                        "note":  "ScanImage power is a commanded/calibrated setting, not proof of optical power delivered to the specimen. Direct proof requires a calibrated feedback signal or power-meter measurement."
+                    },
+    "collected_files":  [
+                            {
+                                "name":  "scan9G240EQB_JJ_ROS-2338_02030.tif",
+                                "bytes":  11477238624
+                            },
+                            {
+                                "name":  "scan9G240EQB_JJ_ROS-2338_2030.h5",
+                                "bytes":  450091376
+                            },
+                            {
+                                "name":  "scan9G240EQB_mini2p2_top_video_2026-09-08T15_17_27.mp4",
+                                "bytes":  320832437
+                            },
+                            {
+                                "name":  "scan9G240EQB_mini2p2_top_video_timestamps_tracking_2026-09-08T15_17_27.csv",
+                                "bytes":  50042116
+                            },
+                            {
+                                "name":  "scan9G240EQB_ROS-2338_GoalTraining_B2B_GUI_20260901_132743_backup.m",
+                                "bytes":  92707
+                            },
+                            {
+                                "name":  "scan9G240EQB_ROS-2338_GoalTraining_B2B_GUI_20260908_151550.mat",
+                                "bytes":  245736
+                            },
+                            {
+                                "name":  "scan9G240EQB_ROS-2338_GoalTraining_B2B_GUI_20260908_151550_B2BSessionSummary.csv",
+                                "bytes":  2281
+                            },
+                            {
+                                "name":  "scan9G240EQB_ROS-2338_GoalTraining_B2B_GUI_20260908_151550_B2BSessionSummary.txt",
+                                "bytes":  813
+                            }
+                        ]
+}

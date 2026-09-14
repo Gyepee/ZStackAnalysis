@@ -1,0 +1,151 @@
+{
+  "schema_version": "zstack_analysis.rig_geometry.v2",
+  "updated_at_utc": "2026-09-11T00:00:00+00:00",
+  "purpose": "Single authoritative source for raw-TIFF orientation (a rig property) and XY calibration (an objective property). Read this instead of hardcoding a flip axis or a pixel size. Prose: docs/RIG_REFERENCE.md. Evidence: docs/objective_calibration_2026-09-11.md.",
+  "changelog": {
+    "v2": "XY calibration moved from the rig to the objective, where it belongs, and the bench2p value replaced by the 2026-09-11 measurement. Values carry two decimal places, which is the precision the measurement supports.",
+    "v3": "2026-09-12: thorlabs_10x_0.5 marked 'substituted' rather than 'assumed' and left open for the next cohort; legacy results deleted and the frozen recipe vendored into scripts/pipeline."
+  },
+  "rigs": {
+    "bench2p": {
+      "raw_tiff_mirror": {
+        "flipped_axis": "Y",
+        "description": "bench2p raw TIFFs are saved flipped vertically (up-down).",
+        "numpy_axis_zyx": 1,
+        "numpy_axis_yx": 0
+      },
+      "frame_width_px": 512,
+      "frame_height_px": 512,
+      "reference_zoom": 2.5,
+      "zoom_field": "SI.hRoiManager.scanZoomFactor",
+      "objectives": [
+        "thorlabs_10x_0.5",
+        "nikon_10x_0.3",
+        "nikon_16x_0.8"
+      ]
+    },
+    "mini2p": {
+      "raw_tiff_mirror": {
+        "flipped_axis": "X",
+        "description": "mini2p raw TIFFs are saved flipped horizontally (left-right).",
+        "numpy_axis_zyx": 2,
+        "numpy_axis_yx": 1
+      },
+      "frame_width_px": 256,
+      "frame_height_px": 256,
+      "reference_zoom": 1.0,
+      "zoom_field": "SI.hRoiManager.scanZoomFactor",
+      "objectives": [
+        "mini2p_3x_0.45"
+      ]
+    }
+  },
+  "objectives": {
+    "nikon_10x_0.3": {
+      "rig": "bench2p",
+      "numerical_aperture": 0.3,
+      "nominal_magnification": 10,
+      "operator": "jisooj",
+      "dates": "from 2026-09-11",
+      "axial_fwhm_um": 16.8,
+      "xy_calibration": {
+        "status": "measured",
+        "um_per_px": 1.13,
+        "reference_zoom": 2.5,
+        "fov_um": 578.6,
+        "frame_px": 512,
+        "implied_objective_resolution": 61.81,
+        "uncertainty_fraction": 0.03,
+        "basis": "Stage translation series, ROS-2338 2026-09-11 13:46-13:49: five single-plane acquisitions over 1313.5 um of pure motor X, overlap-normalised NCC. Motor units verified as micrometres by the operator against a 1.3 mm prism.",
+        "evidence": "dev/xy_calibration_20260911/"
+      }
+    },
+    "thorlabs_10x_0.5": {
+      "rig": "bench2p",
+      "numerical_aperture": 0.5,
+      "nominal_magnification": 10,
+      "operator": "jisooj",
+      "dates": "up to and including 2026-09-08",
+      "axial_fwhm_um": 5.9,
+      "xy_calibration": {
+        "status": "substituted",
+        "um_per_px": 1.13,
+        "reference_zoom": 2.5,
+        "fov_um": 578.6,
+        "frame_px": 512,
+        "implied_objective_resolution": 61.81,
+        "uncertainty_fraction": 0.03,
+        "basis": "Not measured. The measured nikon_10x_0.3 value is used in its place, on the assumption that two nominally 10x objectives on the same 200 mm tube lens give the same field.",
+        "not_verified": "Operator decision 2026-09-12: leave open and measure on the next cohort with scripts/measure_xy_calibration.py. Until then every jisooj bench2p acquisition up to 2026-09-08 carries a substituted, not a measured, scale. Say 'substituted' in any figure or claim that depends on it.",
+        "substituted_from": "nikon_10x_0.3"
+      }
+    },
+    "nikon_16x_0.8": {
+      "rig": "bench2p",
+      "numerical_aperture": 0.8,
+      "nominal_magnification": 16,
+      "operator": "yoshikih, aeltona",
+      "dates": "yoshikih 2026-06-21 reference stack; aeltona 2026-09-11 ROS-2349",
+      "axial_fwhm_um": 2.2,
+      "xy_calibration": {
+        "status": "recorded_value_applies",
+        "um_per_px": 0.73,
+        "reference_zoom": 2.5,
+        "fov_um": 372.9,
+        "frame_px": 512,
+        "implied_objective_resolution": 39.8402,
+        "basis": "SI.objectiveResolution = 39.8402 is the constant every bench2p TIFF carries, and yoshikih ran this objective, so it is presumably the calibration that was actually performed for it. yoshikih's data therefore needs no correction.",
+        "not_verified": "Never measured. The 10x measurement gives a field ratio of 1.55 against this constant where two nominally 10x/16x objectives on one tube lens predict 1.60, a 2.9% discrepancy. Either 39.8402 is itself about 3% off or the magnifications are not exactly nominal; this measurement cannot tell which."
+      }
+    },
+    "mini2p_3x_0.45": {
+      "rig": "mini2p",
+      "numerical_aperture": 0.45,
+      "nominal_magnification": 3,
+      "operator": "jisooj",
+      "dates": "all; this rig has a fixed objective",
+      "axial_fwhm_um": 7.3,
+      "xy_calibration": {
+        "status": "manufacturer_specification",
+        "um_per_px": 1.61,
+        "reference_zoom": 1.0,
+        "fov_um": 412.3,
+        "frame_px": 256,
+        "implied_objective_resolution": 24.11,
+        "basis": "Manufacturer specification, fast scanning: 0.17 mm^2 over 256 x 256 px. A square field of 0.17 mm^2 is 412.3 um on a side.",
+        "alternative": {
+          "um_per_px": 1.64,
+          "fov_um": 420.0,
+          "implied_objective_resolution": 24.56,
+          "basis": "Stated maximum field of 420 um; 1.9% from the fast-scanning value."
+        },
+        "not_verified": "Manufacturer specification, not measured on this instrument. Independent support: suite2p paramset 101 uses diameter = 14 px, a 22.5 um soma at 1.61 um/px and an implausible 70 um at the recorded 5.02."
+      }
+    }
+  },
+  "recorded_objective_resolution": {
+    "field": "SI.objectiveResolution",
+    "bench2p": 39.8402,
+    "mini2p": 75.082,
+    "warning": "Does NOT track the mounted objective. 39.8402 appears in every bench2p TIFF from every operator, before and after the 2026-09-11 objective swap, so it is wrong for both 10x objectives. Resolve the objective from the manifest's `objective` key and look the calibration up here instead.",
+    "correct_for": [
+      "nikon_16x_0.8"
+    ]
+  },
+  "zoom_scaling": "Field of view is inversely proportional to the zoom factor, so a pixel size is only valid at the zoom it was recorded at: um_per_px(zoom) = um_per_px * reference_zoom / zoom.",
+  "axial_resolution": {
+    "formula": "FWHM_z = 0.626 * lambda / (n - sqrt(n^2 - NA^2))",
+    "lambda_um": 0.92,
+    "refractive_index": 1.33,
+    "validity": "Holds for NA <= 0.7; the NA 0.8 entry is an extrapolation and is indicative only.",
+    "note": "Axial resolution scales as 1/NA^2 while lateral scales as 1/NA, so a low-NA objective degrades Z specifically. At NA 0.3 a point source spans about 8.4 planes at a 2 um step at half maximum, so axial streaking of that extent is optics rather than motion. Compare streaking across acquisitions with different objectives only after dividing this out."
+  },
+  "stage_coordinates": {
+    "absolute": "SI.hMotors.axesPosition",
+    "relative_to_operator_zero": "SI.hMotors.samplePosition",
+    "zero_was_set_flag": "SI.hMotors.isRelativeZeroSet",
+    "units": "micrometres (operator verified 1300 motor units = 1.3 mm against a 1.3 mm prism, 2026-09-11)",
+    "stage_to_image": "Stage +X moves the image -X; the stage is rotated 0.35 degrees from the image X axis, small enough to ignore.",
+    "note": "Record axesPosition in run provenance. Analyses here have historically used the relative Z, which cannot be placed in absolute stage coordinates after the fact without it."
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "created_at": "2026-09-10 12:56:48.153",
+  "setup_type": "mini2p",
+  "animal_id": "ROS-2338",
+  "scan_id": "9G254LOZ",
+  "acquisition_type": "fov_qc",
+  "session_timestamp": "2026-09-10 12:56:45.123",
+  "z_stack": {
+    "enabled": false
+  },
+  "laser_power": {
+    "beams": {
+      "name": "920nm AOM",
+      "power_fraction": 0.65,
+      "power_percent": 65,
+      "power_z_adjust": "None",
+      "length_constant_um": null,
+      "stack_start_power_fraction": [],
+      "stack_end_power_fraction": []
+    }
+  },
+  "collected_files": {
+    "name": "scan9G254LOZ_JJ_ROS-2338_00001.tif",
+    "bytes": 4.67118096E+8
+  }
+}
