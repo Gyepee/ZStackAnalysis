@@ -76,7 +76,7 @@
         "implied_objective_resolution": 61.81,
         "uncertainty_fraction": 0.03,
         "basis": "Not measured. The measured nikon_10x_0.3 value is used in its place, on the assumption that two nominally 10x objectives on the same 200 mm tube lens give the same field.",
-        "not_verified": "Operator decision 2026-09-12: leave open and measure on the next cohort with scripts/measure_xy_calibration.py. Until then every jisooj bench2p acquisition up to 2026-09-08 carries a substituted, not a measured, scale. Say 'substituted' in any figure or claim that depends on it.",
+        "not_verified": "Operator decision 2026-09-12: leave open and measure on the next cohort with scripts/measure_fov_size.py. Until then every jisooj bench2p acquisition up to 2026-09-08 carries a substituted, not a measured, scale. Say 'substituted' in any figure or claim that depends on it.",
         "substituted_from": "nikon_10x_0.3"
       }
     },

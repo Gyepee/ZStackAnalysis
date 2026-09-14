@@ -16,7 +16,7 @@ on it. The acquisition takes about four minutes:
 ```bash
 # four or five single-plane recordings, same field, stage moved in X only,
 # steps of roughly half a field, nothing else touched. Then:
-python3 src/measure_xy_calibration.py \
+python3 src/measure_fov_size.py \
     --data-root <root> --animal <id> --date <date> \
     --scans <five scan ids> --objective thorlabs_10x_0.5 \
     --output fov_size_calibration/<date>_bench2p_thorlabs-10x-0.5

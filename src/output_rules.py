@@ -3,7 +3,7 @@
     results/<script>/<animal>_<date>_<label>/    kept analysis output (git-ignored, never overwritten)
     scratch/<script>/<animal>_<date>_<label>/    trial runs (git-ignored, delete any time)
     fov_size_calibration/<date>_<rig>_<objective>/   a measured FOV size (tracked); only
-                                                     measure_xy_calibration.py writes here
+                                                     measure_fov_size.py writes here
 
 <script> is the file name of the script that writes, so `ls results/` lists the
 analyses that ran. The label has no underscore.
@@ -37,11 +37,11 @@ def check_output(path: Path, script_file: str) -> Path:
 
 
 def check_calibration_output(path: Path) -> Path:
-    """fov_size_calibration/<date>_<rig>_<objective>/ or scratch/measure_xy_calibration/<same>/."""
+    """fov_size_calibration/<date>_<rig>_<objective>/ or scratch/measure_fov_size/<same>/."""
     resolved, parts = _parts(path)
     ok = (len(parts) >= 2 and parts[0] == "fov_size_calibration" and CALIBRATION.match(parts[1])) or (
-        len(parts) >= 3 and parts[:2] == ("scratch", "measure_xy_calibration") and CALIBRATION.match(parts[2]))
+        len(parts) >= 3 and parts[:2] == ("scratch", "measure_fov_size") and CALIBRATION.match(parts[2]))
     if not ok:
         raise SystemExit("output must be fov_size_calibration/<YYYY-MM-DD>_<bench2p|mini2p>_<objective>/ "
-                         f"(or the same under scratch/measure_xy_calibration/), got {Path(*parts)}")
+                         f"(or the same under scratch/measure_fov_size/), got {Path(*parts)}")
     return resolved

@@ -134,7 +134,7 @@ identity를 스크립트 안에 명시적으로 선언하고 파일과 대조해
 찍으면(한 스텝이 시야의 절반쯤) 약 4분이면 끝납니다.
 
 ```bash
-python3 src/measure_xy_calibration.py \
+python3 src/measure_fov_size.py \
     --data-root /datajoint-data/data/jisooj/QC \
     --animal ROS-2338 --date 2026-09-11 \
     --scans scan9G25QSLX scan9G25QT4I scan9G25QS6X scan9G25QTMG scan9G25QROY \
