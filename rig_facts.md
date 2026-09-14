@@ -3,7 +3,7 @@
 Consult this before rendering, comparing or making any spatial statement.
 Machine-readable twin: [`src/rig_geometry.json`](src/rig_geometry.json) —
 load that from code rather than hardcoding a flip axis or a pixel size.
-Derivation and evidence: [measurement write-up](fov_size_calibration/2026-09-11_bench2p_nikon-10x-0.3/README.md).
+Measurement data (numbers and figures): [`fov_size_calibration/2026-09-11_bench2p_nikon-10x-0.3/`](fov_size_calibration/2026-09-11_bench2p_nikon-10x-0.3/).
 
 ## 1. Raw TIFFs are mirrored, on a different axis per rig
 
