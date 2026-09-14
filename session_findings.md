@@ -57,22 +57,6 @@ compared by eye** — see the NA column.
 
 ## What the sessions say together
 
-**1. Usable depth tracks objective NA, and the 2026-09-11 comparison is close to
-controlled.** Median usable depth by objective: NA 0.8 → 164 µm (yoshikih) and
-202 µm (aeltona); NA 0.5 → 35 µm; NA 0.45 → 6 µm; NA 0.3 → 0 µm, best case
-26 µm. aeltona's stack is the same rig on the same day as jisooj's worst ones.
-
-**2. But the collapse predates the objective change.** 2026-09-08 already lost
-most of the depth while still on the thorlabs NA 0.5, the same objective that
-gave 134 µm a week earlier. So NA is a dominant factor and the September decline
-is a second one; neither explains the other.
-
-**3. Motion is not the limiting factor.** suite2p on 9G25W24S registers to
-sub-pixel precision with zero rejected frames. And every drift value above the
-3 px QC threshold in the 2026-09-11 stacks came from a slice whose frame
-correlation was below 0.2 — where no registration estimate means anything. The
-reported drift numbers on those stacks measure noise, not movement.
-
-**4. Brightness and reproducibility are different things.** 9G23X3A9 has the
-highest intensity of its day and no usable plane; 9G25QK31 the same. Judge a
-stack on frame correlation, not on how bright the projection looks.
+Conclusions drawn from these tables live in [rules.md](rules.md) (judge by
+correlation, motion is not limiting) and [open_questions.md](open_questions.md)
+(why the September decline happened).
