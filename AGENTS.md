@@ -1,7 +1,7 @@
 # ZStackAnalysis working rules
 
 Follow ../AGENTS.md. Shared data/config access starts at ../DataGovernance/README.md.
-Read the rig reference for Z-stack work; keep local calibration evidence and analysis outputs here.
+Read the rig reference for Z-stack work; keep FOV size calibrations and analysis outputs here.
 DataLibrary holds shared aligned inputs when applicable; raw Z-stack inputs still follow the data address book.
 
 - The highest-priority requirement for every analysis run is explicit identity
@@ -25,7 +25,8 @@ DataLibrary holds shared aligned inputs when applicable; raw Z-stack inputs stil
   versions as different methods unless equivalence has been explicitly tested.
   State all such differences in the comparison.
 - Layout and the run/output rule are in README.md ("무엇이 어디 있나", "실행·출력
-  규칙"): code in `src/`, output under `results|scratch|evidence/<script>/<animal>_<date>_<label>/`,
+  규칙"): code in `src/`, output under `results|scratch/<script>/<animal>_<date>_<label>/` (FOV size
+  measurements in `fov_size_calibration/<date>_<rig>_<objective>/`),
   enforced by `src/output_rules.py`. Decisions are in `rules.md`, open items in
   `open_questions.md`.
 - Keep development runs, figures, and experimental methods in this project.

@@ -19,7 +19,7 @@ on it. The acquisition takes about four minutes:
 python3 src/measure_xy_calibration.py \
     --data-root <root> --animal <id> --date <date> \
     --scans <five scan ids> --objective thorlabs_10x_0.5 \
-    --output evidence/measure_xy_calibration/<animal>_<date>_thorlabs-10x-0.5
+    --output fov_size_calibration/<date>_bench2p_thorlabs-10x-0.5
 ```
 
 It reproduces the 2026-09-11 result exactly on the original series, so a

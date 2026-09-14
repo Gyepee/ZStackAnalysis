@@ -166,7 +166,7 @@ def mosaic(images: np.ndarray, motor_x: np.ndarray, um_per_px: float) -> np.ndar
     return np.divide(total, count, out=np.zeros_like(total), where=count > 0)
 
 
-from output_rules import check_output  # noqa: E402
+from output_rules import check_calibration_output  # noqa: E402
 
 
 def main() -> int:
@@ -181,7 +181,7 @@ def main() -> int:
                              "src/rig_geometry.json")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    args.output = check_output(args.output, __file__, roots=("evidence", "scratch"))
+    args.output = check_calibration_output(args.output)
     args.output.mkdir(parents=True, exist_ok=True)
 
     rig = objective_spec(args.objective)["rig"]

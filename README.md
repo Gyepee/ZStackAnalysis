@@ -12,9 +12,9 @@ Z-stack·단일 평면 촬영 분석과 장비(rig) 보정. 공통 데이터·�
 | `rig_facts.md` | 사실 | rig별 반전축·오브젝티브·NA·XY 캘리브레이션 설명 |
 | `session_findings.md` | 기록 | 세션별로 알아낸 것 한 줄씩 |
 | `src/` | 코드 | 재사용 스크립트, `rig_geometry.json`(보정값 단일 출처), `frozen_pipeline/`(고치지 않는 레시피) |
+| `fov_size_calibration/` | 측정 | 오브젝티브별 FOV 크기(µm/px) 측정 결과. git 추적 |
 | `results/` | 결과 | 분석 결과. git 제외, 덮어쓰지 않음 |
 | `scratch/` | 시험 | 시험 실행. git 제외, 언제든 삭제 |
-| `evidence/` | 근거 | 원시 명세서를 고치거나 보정값을 정한 기록. git 추적, 추가만 |
 
 **반전축이나 픽셀 크기를 스크립트에 직접 적지 않습니다.** 값은
 `src/rig_geometry.json`에만 있고 `src/rig_geometry.py`로 읽습니다.
@@ -26,8 +26,8 @@ Z-stack·단일 평면 촬영 분석과 장비(rig) 보정. 공통 데이터·�
    `datajoint` 환경 파이썬을 씁니다.
 2. **출력 경로는 항상 인자로 줍니다.** 코드 옆(`src/`)에는 아무것도 쓰지 않습니다.
 3. **출력 위치 이름은 `<뿌리>/<스크립트 이름>/<동물>_<촬영일>_<라벨>/`입니다.**
-   - 뿌리: 확정 결과는 `results/`, 시험은 `scratch/`, 원시 명세서 수정이나
-     보정값 측정은 `evidence/`.
+   - 뿌리: 확정 결과는 `results/`, 시험은 `scratch/`. FOV 크기 측정만 예외로
+     `fov_size_calibration/<측정일>_<rig>_<오브젝티브>/`에 씁니다.
    - 스크립트 이름: 결과를 만든 파일 이름 그대로입니다. 그래서 `ls results/`가
      실제로 돌린 분석 목록이 됩니다.
    - 라벨: 밑줄 없이 대상을 적습니다(`scan9G25Q5Z6`, `bench2p`, `nikon-10x-0.3`).
@@ -36,25 +36,16 @@ Z-stack·단일 평면 촬영 분석과 장비(rig) 보정. 공통 데이터·�
    바꿔 새 폴더로 실행합니다.
 5. **확정할 결과는 처음부터 `results/`로 실행합니다.** `scratch/`에서 옮기면 안의
    provenance 경로가 거짓이 됩니다.
-6. **원시 데이터(`/datajoint-data`)를 고치는 스크립트는 기본이 dry-run입니다.**
-   `--apply`일 때만 쓰고, 원본 바이트와 기록을 `evidence/`에 남깁니다. 한 번만 쓰는
-   교정 스크립트는 실행 뒤 그 기록 폴더로 옮깁니다.
+6. **원시 명세서가 없거나 틀리면 고치기 전에 사용자와 확인합니다.**
+   [명세서 템플릿](../DataGovernance/collection_manifest_template.md)과 TIFF 헤더로
+   초안을 만들어 보여주고, 확인받은 값만 씁니다. 교정 스크립트나 원본 사본은 남기지
+   않고 `session_findings.md`에 한 줄만 적습니다.
 7. **스크립트 없이 만든 결과**는 `results/manual_<무엇>/`에 두고 만든 방법을 적습니다.
 
 ## 루틴
 
-새 세션이 올라왔을 때 순서대로 실행합니다. 아래 예시는 이미 실행된 것이라 같은
+새 세션이 올라오면 먼저 명세서가 있고 헤더와 맞는지 봅니다(규칙 6). 그다음 순서대로 실행합니다. 아래 예시는 이미 실행된 것이라 같은
 경로로 다시 돌리지 않습니다. 새 데이터에서는 동물·날짜·라벨을 바꿉니다.
-
-### 0. 명세서에 objective 채우기 (모든 새 세션)
-
-```bash
-python3 src/backfill_objective_field.py            # 계획만 출력
-python3 src/backfill_objective_field.py --apply    # 원본 스냅샷 후 기록 → evidence/backfill_objective_field/<오늘>/
-```
-
-`rig`와 `date`로 값을 정하고 파일당 한 줄만 삽입합니다. BOM·CRLF·부동소수 표기는
-보존합니다. 이미 맞는 값은 건드리지 않습니다.
 
 ### 1. Z-stack → mean 볼륨
 
@@ -148,7 +139,7 @@ python3 src/measure_xy_calibration.py \
     --animal ROS-2338 --date 2026-09-11 \
     --scans scan9G25QSLX scan9G25QT4I scan9G25QS6X scan9G25QTMG scan9G25QROY \
     --objective nikon_10x_0.3 \
-    --output evidence/measure_xy_calibration/ROS-2338_2026-09-11_nikon-10x-0.3
+    --output fov_size_calibration/2026-09-11_bench2p_nikon-10x-0.3
 ```
 
 결과의 `um_per_px`와 `reference_zoom`을 `src/rig_geometry.json`의 해당 오브젝티브

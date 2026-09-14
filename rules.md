@@ -13,14 +13,14 @@ does not track the mounted objective — 39.8402 appears in every bench2p TIFF
 from every operator, before and after objective changes — so it is the
 nikon_16x calibration and is wrong for the 10× objectives by 1.55×. Measured:
 **1.13 µm/px at zoom 2.5, ±3%, a field of about 580 µm**. Evidence and method in
-[evidence/measure_xy_calibration/ROS-2338_2026-09-11_nikon-10x-0.3/](evidence/measure_xy_calibration/ROS-2338_2026-09-11_nikon-10x-0.3/).
+[fov_size_calibration/2026-09-11_bench2p_nikon-10x-0.3/](fov_size_calibration/2026-09-11_bench2p_nikon-10x-0.3/).
 
 **Calibration is a property of the objective, not the rig.** A pixel size is
 looked up from `(objective, zoom)` in `src/rig_geometry.json` and nowhere
 else. No analysis script carries one of its own.
 
 **`objective` is recorded in the manifest.** Backfilled into all 39 manifests
-that existed, with byte-exact before snapshots in `evidence/backfill_objective_field/2026-09-11/`. It is an
+that existed. It is an
 operator statement, not a measurement, and is not recoverable from the data.
 
 **Method pair: A and C, with B as the historical reference.** A (oblique MIP)
@@ -41,8 +41,9 @@ on the wrong XY calibration, are gone. Recomputing is cheaper than reading
 around them. The three modules that were actually executed are vendored into
 `src/frozen_pipeline/` and frozen; everything else in that tree was output.
 
-**Code in `src/`; output goes to `results/`, `scratch/` or `evidence/` as
-`<script>/<animal>_<date>_<label>/`.** Enforced by `src/output_rules.py`; the
+**Code in `src/`; output goes to `results/` or `scratch/` as
+`<script>/<animal>_<date>_<label>/`, FOV size measurements to
+`fov_size_calibration/<date>_<rig>_<objective>/`.** Enforced by `src/output_rules.py`; the
 rule is in the README. (Revised 2026-09-14 from `scripts/` and `runs/`.)
 
 **thorlabs_10x_0.5 is `substituted`, not `assumed`.** Its pixel size is the
@@ -53,21 +54,22 @@ bench2p acquisition up to 2026-09-08 depends on it.
 ## Settled 2026-09-14
 
 **Every jisooj bench2p acquisition lives in `QC/`; the main root holds behaviour
-sessions only.** 54 folders moved: 38 without a manifest
-([record](evidence/backfill_collection_manifest/2026-09-14/bench2p_tif_only_relocation.json))
-and 16 with one
-([record](evidence/relocate_bench2p_with_manifest/2026-09-14/bench2p_with_manifest_relocation.json)).
-None was ingested. Read raw z stacks with `--data-root /datajoint-data/data/jisooj/QC`.
+sessions only.** 54 folders moved on 2026-09-14 (38 without a manifest, 16 with
+one). None was ingested. Read raw z stacks with
+`--data-root /datajoint-data/data/jisooj/QC`.
 
-**Where a manifest contradicts the TIFF header, the header wins** for
-`acquisition_type` (`SI.hStackManager.enable`) and `z_stack.start_um`/`end_um`
-(`SI.hMotors.samplePosition` Z, end = start + (slices − 1) × step). Corrections
-are text edits with before bytes kept in `evidence/<script>/<date>/before/` and a
-`manifest_origin` block in the manifest. `objective` stays an operator statement.
+**A missing or wrong manifest is fixed with the user, not by a stored script.**
+Draft it from the [template](../DataGovernance/collection_manifest_template.md)
+and the TIFF header, show which values came from the header and which need the
+user, write only what the user confirms, and add one line to
+[session_findings.md](session_findings.md). Where manifest and header disagree,
+the header is the draft's default for `acquisition_type`
+(`SI.hStackManager.enable`) and `z_stack.start_um`/`end_um`. One-off correction
+scripts and before-snapshots are not kept (the 2026-09-08..14 ones were
+deleted on 2026-09-14; they remain in git history at commit `b8342e8`).
 
 **`JJ_ROS-3338_2026-08-21_scan9G1T9SOK` is ROS-2335 in its name too.** Folder
-and TIFF renamed; the header never held the label. This supersedes the
-38-folder record's note that names keep ROS-3338.
+and TIFF renamed; the header never held the label.
 
 ## Things worth not rediscovering
 

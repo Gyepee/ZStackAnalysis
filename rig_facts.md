@@ -3,7 +3,7 @@
 Consult this before rendering, comparing or making any spatial statement.
 Machine-readable twin: [`src/rig_geometry.json`](src/rig_geometry.json) —
 load that from code rather than hardcoding a flip axis or a pixel size.
-Derivation and evidence: [measurement write-up](evidence/measure_xy_calibration/ROS-2338_2026-09-11_nikon-10x-0.3/README.md).
+Derivation and evidence: [measurement write-up](fov_size_calibration/2026-09-11_bench2p_nikon-10x-0.3/README.md).
 
 ## 1. Raw TIFFs are mirrored, on a different axis per rig
 
@@ -34,7 +34,7 @@ reproduction failure.
 | mini2p | jisooj | all (fixed) | mini2p_3x_0.45 | 0.45 | 1.61 @ zoom 1 |
 
 In the manifests as the `objective` key since 2026-09-11; backfilled into all 34
-existing manifests (`evidence/backfill_objective_field/2026-09-11/`). **Not** recoverable from the
+existing manifests (recorded in git history). **Not** recoverable from the
 TIFFs — `SI.objectiveResolution` does not track the mounted objective.
 
 ## 3. Axial resolution follows NA², so it differs 7.6× across these objectives
@@ -96,7 +96,7 @@ by half again.
 | 3.5 | 266.4 / 0.52 | **413 / 0.81** |
 
 Measured by stage translation over 1313.5 µm of pure motor X
-(`evidence/measure_xy_calibration/ROS-2338_2026-09-11_nikon-10x-0.3/`). Two decimal places is the precision the
+(`fov_size_calibration/2026-09-11_bench2p_nikon-10x-0.3/`). Two decimal places is the precision the
 measurement supports; pair-to-pair scatter was 1.12–1.17.
 
 **Transfer to thorlabs_10x_0.5 is an assumption**, not a measurement: both are

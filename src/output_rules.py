@@ -1,13 +1,12 @@
 """Where a script in src/ may write. Enforces the README output rule.
 
-    results/<script>/<identity>/...    kept analysis output (git-ignored, never overwritten)
-    scratch/<script>/<identity>/...    trial runs (git-ignored, delete any time)
-    evidence/<script>/<identity>/...   records that change raw manifests or set calibration (tracked)
+    results/<script>/<animal>_<date>_<label>/    kept analysis output (git-ignored, never overwritten)
+    scratch/<script>/<animal>_<date>_<label>/    trial runs (git-ignored, delete any time)
+    fov_size_calibration/<date>_<rig>_<objective>/   a measured FOV size (tracked); only
+                                                     measure_xy_calibration.py writes here
 
 <script> is the file name of the script that writes, so `ls results/` lists the
-analyses that ran. <identity> is <animal>_<acquisition date>_<label>, e.g.
-ROS-2338_2026-09-11_scan9G25Q5Z6 or ROS-2338_2026-09-11_bench2p; the label has no
-underscore.
+analyses that ran. The label has no underscore.
 """
 
 from __future__ import annotations
@@ -17,17 +16,32 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 IDENTITY = re.compile(r"^[A-Z]{2,5}-\d{3,5}_\d{4}-\d{2}-\d{2}_[A-Za-z0-9+.\-]+$")
+CALIBRATION = re.compile(r"^\d{4}-\d{2}-\d{2}_(bench2p|mini2p)_[a-z0-9.\-]+$")
 
 
-def check_output(path: Path, script_file: str, roots: tuple[str, ...] = ("results", "scratch")) -> Path:
-    """Return the resolved path, or exit with the rule it breaks."""
-    script = Path(script_file).stem
+def _parts(path: Path) -> tuple[Path, tuple[str, ...]]:
     resolved = Path(path).resolve()
-    rule = f"{'|'.join(roots)}/{script}/<animal>_<YYYY-MM-DD>_<label>/"
     try:
-        parts = resolved.relative_to(REPO).parts
+        return resolved, resolved.relative_to(REPO).parts
     except ValueError:
-        raise SystemExit(f"output must be under {REPO}/{rule}, got {resolved}")
-    if len(parts) < 3 or parts[0] not in roots or parts[1] != script or not IDENTITY.match(parts[2]):
-        raise SystemExit(f"output must be {rule}, got {Path(*parts)}")
+        raise SystemExit(f"output must be inside {REPO}, got {resolved}")
+
+
+def check_output(path: Path, script_file: str) -> Path:
+    """results|scratch/<script>/<animal>_<date>_<label>/ — or exit with the rule."""
+    script = Path(script_file).stem
+    resolved, parts = _parts(path)
+    if len(parts) < 3 or parts[0] not in ("results", "scratch") or parts[1] != script or not IDENTITY.match(parts[2]):
+        raise SystemExit(f"output must be results|scratch/{script}/<animal>_<YYYY-MM-DD>_<label>/, got {Path(*parts)}")
+    return resolved
+
+
+def check_calibration_output(path: Path) -> Path:
+    """fov_size_calibration/<date>_<rig>_<objective>/ or scratch/measure_xy_calibration/<same>/."""
+    resolved, parts = _parts(path)
+    ok = (len(parts) >= 2 and parts[0] == "fov_size_calibration" and CALIBRATION.match(parts[1])) or (
+        len(parts) >= 3 and parts[:2] == ("scratch", "measure_xy_calibration") and CALIBRATION.match(parts[2]))
+    if not ok:
+        raise SystemExit("output must be fov_size_calibration/<YYYY-MM-DD>_<bench2p|mini2p>_<objective>/ "
+                         f"(or the same under scratch/measure_xy_calibration/), got {Path(*parts)}")
     return resolved
