@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build mean Z volumes for ScanImage Z stacks, on either rig.
+"""Build median Z volumes for ScanImage Z stacks, on either rig.
 
 Defaults to the five ROS-2338 2026-09-11 bench2p stacks; `--data-root`,
 `--animal`, `--date` and `--scans` point it at any other session set, and
@@ -26,11 +26,11 @@ rig_facts.md section 3.
 
 Pipeline identity
 -----------------
-The frozen bench2p single-stack recipe, imported unmodified from
-`src/frozen_pipeline/`:
+Current baseline (`src/stack_baseline.py`):
+  1. per-plane pixelwise median over all frames; correlation is descriptive QC
+  2. cumulative cross-plane XY registration from the frozen recipe
 
-  1. per-slice frame-stability filter   (mean_stack_frame_filtered)
-  2. cumulative cross-plane XY registration (apply_cross_plane_registration)
+This is a different method from historical filtered-mean runs.
 
 Unlike the 2026-09-10 QC run, no gate is bypassed: `setup` resolves to
 `bench2p` for these acquisitions.
@@ -68,15 +68,14 @@ sys.path.insert(0, str(REPO / "src"))
 from frozen_pipeline.bench2p_zstack import (  # noqa: E402
     discover_stack_tif,
     parse_stack_metadata,
-    sha256_file,
     write_csv,
     write_json,
     write_ome_volume,
 )
 from frozen_pipeline.bench2p_zstack_single import (  # noqa: E402
     apply_cross_plane_registration,
-    mean_stack_frame_filtered,
 )
+from stack_baseline import median_stack_with_qc, PIPELINE, file_identity, code_records
 from rig_geometry import axial_fwhm_um, pixel_size_um  # noqa: E402
 
 DATA_ROOT = Path("/datajoint-data/data/jisooj")
@@ -92,11 +91,11 @@ SCANS = [
 DEFAULT_ALLOWED_SETUPS = ("bench2p",)
 
 CONFIG = {
-    "aggregation": "mean",
+    "aggregation": "median",
     "discard_initial_frames_per_slice": 0,
     "drift_qc_frames": 5,
     "drift_qc_p95_threshold_px": 3.0,
-    "frame_stability_filter": {"enabled": True, "mad_k": 3.0, "min_keep_fraction": 0.3},
+    "frame_stability_filter": {"enabled": False},
     "cross_plane_registration": {
         "enabled": True,
         "mad_k": 3.0,
@@ -156,7 +155,7 @@ def build(
     corrected_px, calibration = pixel_size_um(objective, stage["zoom"])
 
     run_dir = output_root / f"{animal}_{date}_{scan_id}"
-    run_dir.mkdir(parents=True, exist_ok=True)
+    run_dir.mkdir(parents=True, exist_ok=False)
     print(
         f"[{metadata.scan_id}] zoom {stage['zoom']} {objective}  "
         f"XY {metadata.pixel_size_x_um:.4f} -> {corrected_px:.4f} um/px "
@@ -164,13 +163,10 @@ def build(
         flush=True,
     )
 
-    filt = CONFIG["frame_stability_filter"]
-    volume, frame_rows, page_count = mean_stack_frame_filtered(
+    volume, frame_rows, page_count = median_stack_with_qc(
         metadata,
         discard_initial_frames=CONFIG["discard_initial_frames_per_slice"],
         drift_qc_frames=CONFIG["drift_qc_frames"],
-        mad_k=filt["mad_k"],
-        min_keep_fraction=filt["min_keep_fraction"],
     )
 
     reg = CONFIG["cross_plane_registration"]
@@ -184,7 +180,7 @@ def build(
 
     volume_path = (
         run_dir / f"{animal}_{date}_{metadata.scan_id}"
-        f"__{metadata.n_slices}_plane_mean_volume.ome.tif"
+        f"__{metadata.n_slices}_plane_median_volume.ome.tif"
     )
     write_ome_volume(
         volume_path,
@@ -207,11 +203,10 @@ def build(
     z_positions = list(metadata.z_positions_um)
 
     provenance = {
-        "schema_version": "zstack_analysis.dev.zstack_volume.v2",
-        "pipeline": "bench2p_zstack_single recipe (frame-stability filter + "
-        "cumulative cross-plane XY registration), XY spacing from "
-        "src/rig_geometry.json rather than SI.objectiveResolution",
-        "pipeline_source": "src/frozen_pipeline (frozen legacy recipe)",
+        "schema_version": "zstack_analysis.dev.zstack_volume.v3",
+        "pipeline": PIPELINE,
+        "pipeline_source": "src/stack_baseline.py; frozen cross-plane registration",
+        "code_records": code_records(),
         "analysis_state": "exploratory",
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "animal_id": animal,
@@ -219,7 +214,7 @@ def build(
         "scan_id": metadata.scan_id,
         "session_id": metadata.session_id,
         "source_path": str(source),
-        "source_sha256": sha256_file(source),
+        "source_file_identity": file_identity(source),
         "source_size_bytes": metadata.size_bytes,
         "collection_manifest": manifest,
         "objective": objective,
@@ -252,7 +247,7 @@ def build(
         "frame_rate_hz": metadata.frame_rate_hz,
         "config": CONFIG,
         "volume_path": str(volume_path),
-        "volume_sha256": sha256_file(volume_path),
+        "volume_file_identity": file_identity(volume_path),
         "qc": {
             "mean_frames_kept": float(kept.mean()),
             "total_frames_dropped": int(sum(r["frames_dropped"] for r in frame_rows)),

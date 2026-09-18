@@ -1,0 +1,26 @@
+{
+  "session_dir": "/datajoint-data/data/aeltona/AA_ROS-2350_2026-09-11_scan9G25U4GJ_sess9G25U4GJ",
+  "operator": "aeltona",
+  "animal_id": "ROS-2350",
+  "date": "2026-09-11",
+  "scan_id": "scan9G25U4GJ",
+  "session_id": "sess9G25U4GJ",
+  "setup_type": "bench2p",
+  "acquisition_type": "zstack_imaging",
+  "objective": "nikon_16x_0.8",
+  "objective_note": "Confirmed by jisooj in conversation on 2026-09-15: Nikon 16x (nikon_16x_0.8). Previous assumption resolved; historical run manifests preserved.",
+  "manifest_source": "declared in this project by jisooj, 2026-09-15; nothing was written into aeltona's data root",
+  "session_context": "Behaviour session: the session root also holds a 227 GB functional TIFF (scan9G25U4GJ_AA_ROS-2350_02027.tif), h5, bonsai video/logs. Only zstacks/ is used here.",
+  "stacks": {
+    "920": {
+      "file": "zstacks/AA_ROS-2350_zstack920_00002.tif",
+      "excitation_nm": 920,
+      "power_percent": 30
+    },
+    "1050": {
+      "file": "zstacks/AA_ROS-2350_zstack1050_00001.tif",
+      "excitation_nm": 1050,
+      "power_percent": 20
+    }
+  }
+}

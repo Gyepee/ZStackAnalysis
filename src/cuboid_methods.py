@@ -332,3 +332,27 @@ def mip_rgba(oblique: np.ndarray) -> np.ndarray:
     cmap = matplotlib.colormaps["gray"].copy()
     cmap.set_bad((1, 1, 1, 0))
     return cmap(np.ma.masked_invalid(oblique))
+
+
+def pre_asinh_threshold_normalize(volume, *, post_asinh_threshold=0.02, **display):
+    """Method D: match C's input cutoff, remap before asinh and interpolation.
+
+    This changes the transfer curve and its position relative to interpolation;
+    it is not a segmentation or a selective neuropil-removal method.
+    """
+    if not 0 <= post_asinh_threshold < 1:
+        raise ValueError("threshold must be in [0, 1)")
+    strength = float(display["asinh_strength"])
+    cutoff = (np.sinh(post_asinh_threshold * np.arcsinh(strength)) / strength
+              if strength > 0 else post_asinh_threshold)
+    linear, meta = depth_compensated_normalize(volume, **{**display, "asinh_strength": 0.0})
+    shifted = np.clip((linear - cutoff) / (1.0 - cutoff), 0, 1)
+    result = (np.arcsinh(strength * shifted) / np.arcsinh(strength)
+              if strength > 0 else shifted)
+    return result.astype(np.float32), {
+        **meta, "method": "D_pre_asinh_threshold", "asinh_strength": strength,
+        "matched_C_post_asinh_threshold": post_asinh_threshold,
+        "pre_asinh_threshold": float(cutoff),
+        "stage": "after linear normalization, before asinh and spatial resampling",
+        "interpretation": "display only; no biological structure classification",
+    }

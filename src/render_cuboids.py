@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render cuboid views of all five 2026-09-11 volumes, for the record.
+"""Render cuboid views of the volumes in an explicitly supplied run.
 
 Two methods, kept as a complementary pair (see rules.md, "Method pair"):
 
@@ -14,14 +14,12 @@ The historical alpha composite (B) is not rendered: it is method A's weakness
 (a global percentile floor, which is a depth-dependent cut) plus an uncontrolled
 occlusion parameter, and C supersedes it.
 
-**Read these renders with the depth profile beside them.** On these stacks the
-frame-to-frame correlation collapses below about 25 um, so most of each 198 um
-bracket contains no reproducible structure. Method C equalises contrast per
-depth, which means it will render that noise as though it were signal. The
-usable band per stack is printed and written to provenance.
+**Read these renders with the depth profile beside them.** Method C equalises
+contrast per depth and can render noise as though it were signal. The usable
+band is calculated separately for each stack and written to provenance.
 
 XY spacing is the measured calibration carried in each volume's provenance, not
-SI.objectiveResolution. The bench2p vertical mirror is applied.
+SI.objectiveResolution. The mirror is resolved from the acquisition rig.
 """
 
 from __future__ import annotations
@@ -45,6 +43,7 @@ REPO = HERE.parent
 sys.path.insert(0, str(REPO / "src"))
 
 from rig_geometry import apply_rig_mirror, axial_fwhm_um  # noqa: E402
+from stack_baseline import file_identity  # noqa: E402
 from scipy import ndimage  # noqa: E402
 
 from cuboid_methods import (  # noqa: E402
@@ -246,6 +245,10 @@ plt.rcParams["font.family"] = "Arial"
 
 def render_one(run_dir: Path, out_dir: Path, methods: tuple[str, ...]) -> dict:
     provenance = json.loads((run_dir / "provenance.json").read_text())
+    source_channel = provenance.get("source_channel")
+    if source_channel is None:
+        with tifffile.TiffFile(provenance["source_path"]) as source:
+            source_channel = source.scanimage_metadata["FrameData"]["SI.hChannels.channelSave"]
     scan_id = provenance["scan_id"]
     spacing = list(provenance["physical_spacing_zyx_um"])
 
@@ -326,6 +329,19 @@ def render_one(run_dir: Path, out_dir: Path, methods: tuple[str, ...]) -> dict:
 
     return {
         "scan_id": scan_id,
+        "session_id": provenance["session_id"],
+        "source_path": provenance["source_path"],
+        "source_file_identity": provenance["source_file_identity"],
+        "volume_provenance_identity": file_identity(run_dir / "provenance.json"),
+        "volume_file_identity": file_identity(resolve_volume(run_dir, provenance)),
+        "volume_pipeline": provenance["pipeline"],
+        "source_channel": source_channel,
+        "acquisition_parameters": {
+            "frames_per_slice": provenance["frames_per_slice"],
+            "n_slices": provenance["n_slices"],
+            "z_step_um": spacing[0],
+            "frame_rate_hz": provenance["frame_rate_hz"],
+        },
         "objective": provenance["objective"],
         "zoom": provenance_zoom(provenance),
         # A third-party session can have no recorded objective, so no NA and no
@@ -395,6 +411,8 @@ def draw_grid(results: list[dict], output: Path) -> None:
                     f"{result['scan_id'][-6:]}  zoom {result['zoom']}\n"
                     f"{span_x:.0f} × {result['physical_spans_zyx_um'][1]:.0f} × "
                     f"{span_z:.0f} µm\n"
+                    f"{result['acquisition_parameters']['frames_per_slice']} frames/plane; "
+                    f"{result['acquisition_parameters']['z_step_um']:g} µm step\n"
                     + (f"usable {result['usable_planes']}/{result['n_planes']} "
                        f"(z {band[0]:.0f}–{band[1]:.0f})" if band
                        else f"usable {result['usable_planes']}/{result['n_planes']}"),
@@ -407,7 +425,7 @@ def draw_grid(results: list[dict], output: Path) -> None:
         ax.set_xlabel("z (µm)", fontsize=8)
         ax.tick_params(labelsize=7)
         if column == 0:
-            ax.set_ylabel("frame corr", fontsize=9)
+            ax.set_ylabel("frame–median corr", fontsize=9)
         ax.grid(alpha=0.25, lw=0.4)
 
     bar = axes[0, 0]
@@ -427,8 +445,8 @@ def draw_grid(results: list[dict], output: Path) -> None:
         + "  —  "
         f"{', '.join(f'{p:.2f}' for p in pixels)} µm/px, panels on one micrometre "
         "scale.\n"
-        "Bottom row: frame-to-frame correlation. Where it is under 0.2 there is no "
-        "reproducible structure, and method C renders that noise as if it were signal.",
+        "Bottom row: mean frame–median correlation; 0.2 is the descriptive QC threshold.\n"
+        "Method C can render noise as signal where frame reproducibility is low.",
         fontsize=10.5,
     )
     fig.tight_layout(rect=(0, 0, 1, 0.945))
@@ -454,8 +472,12 @@ def main() -> int:
         raise SystemExit(f"no known method in {args.methods!r}; pick from A, B, C")
     args.volume_root = args.volume_root.resolve()
     args.output = args.output.resolve()
+    if args.output.exists() and any(args.output.iterdir()):
+        raise SystemExit(f"output is not empty; preserve it and choose a new label: {args.output}")
 
     run_dirs = sorted(d for d in args.volume_root.iterdir() if d.is_dir())
+    if not run_dirs:
+        raise SystemExit(f"no volume runs found in {args.volume_root}")
     results = [render_one(d, args.output, methods) for d in run_dirs]
 
     grid = args.output / "cuboid_grid_common_scale.png"
@@ -467,11 +489,21 @@ def main() -> int:
             result.pop(key)
     provenance = {
         "schema_version": "zstack_analysis.dev.zstack_cuboids.v1",
+        "pipeline": "render_cuboids_" + "".join(methods) + "_v1",
+        "analysis_state": "exploratory",
+        "code_records": [
+            {**file_identity(HERE / name), "source_text": (HERE / name).read_text()}
+            for name in ("render_cuboids.py", "cuboid_methods.py", "rig_geometry.py",
+                         "rig_geometry.json", "stack_baseline.py",
+                         "frozen_pipeline/bench2p_zstack.py",
+                         "frozen_pipeline/bench2p_zstack_sideview.py")
+        ],
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "animal_id": sorted({r["animal_id"] for r in results}),
         "date": sorted({r["date"] for r in results}),
         "setup_type": sorted({r["setup_type"] for r in results}),
         "methods_rendered": [METHOD_LABELS[c] for c in methods],
+        "frame_corr_threshold": CORR_USABLE,
         "config": {
             k: v for k, v in {
                 "A_oblique_mip": MIP_CONFIG if "A" in methods else None,
@@ -504,10 +536,10 @@ def main() -> int:
             "method": "cuboid_edge_mask pushed through the same make_projections "
             "call as the data, so the frame shares the render's geometry exactly",
         },
-        "reading_caveat": "Frame-to-frame correlation collapses below about 25 um on "
-        "these stacks. Method C equalises contrast per depth and will therefore "
-        "render noise below that as though it were signal. Read each render with its "
-        "usable band.",
+        "reading_caveat": "Method C equalises contrast per depth and can render "
+        "noise as though it were signal. Read each render with its measured "
+        "correlation profile and stack-specific usable band; the band endpoints "
+        "do not imply that every intervening plane is usable.",
         "grid": record_path(grid),
         "stacks": results,
     }

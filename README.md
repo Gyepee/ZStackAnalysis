@@ -20,6 +20,28 @@ Z-stack·단일 평면 촬영 분석과 장비(rig) 보정. 공통 데이터·�
 `src/rig_geometry.json`에만 있고 `src/rig_geometry.py`로 읽습니다.
 `SI.objectiveResolution`은 두 rig 모두에서 틀렸으므로 쓰지 않습니다.
 
+## 동물별 큐보이드 결과 찾기
+
+`results/render_cuboids/`에 결과가 없다고 원본 촬영이 없는 것은 아닙니다.
+잘못된 XY 보정으로 만든 과거 결과는 2026-09-12에 삭제했습니다(`rules.md`).
+새 동물은 DataGovernance의 `raw ls --animal …`에서 실제 업로드를 찾고,
+명세서·TIFF 헤더를 확인한 뒤 `build_volumes` → `render_cuboids` 순서로 재생성합니다.
+브라우저 목록과 실제 폴더 이름이 다르면 조회 시각과 현재 파일을 다시 확인하고,
+이름이 비슷한 scan을 추정으로 대체하지 않습니다.
+
+| 동물 | 촬영일 / rig | 렌더 결과 |
+|---|---|---|
+| ROS-2335 | 2026-08-27 / bench2p | [A/C 및 QC](results/render_cuboids/ROS-2335_2026-08-27_bench2p/) |
+| ROS-2335 | 2026-09-10 / mini2p | [A/C 및 QC](results/render_cuboids/ROS-2335_2026-09-10_mini2p/) |
+| ROS-2338 | 2026-09-11 / bench2p | [A/C 및 QC](results/render_cuboids/ROS-2338_2026-09-11_bench2p/) |
+| ROS-2338 | 2026-09-11 / mini2p | [A/C 및 QC](results/render_cuboids/ROS-2338_2026-09-11_mini2p/) |
+
+각 결과의 `cuboid_grid_common_scale.png`에서 시작하고 `provenance.json`으로
+입력·설정·QC를 확인합니다. 결과는 로컬 산출물이므로 다른 머신에는 없을 수 있습니다.
+새 렌더는 프레임/평면·Z step도 표시합니다. 프레임 수는 median 추정과 촬영 시간에,
+평면 수·step은 깊이 범위와 샘플링에 영향을 줍니다. C의 opacity는 전체 깊이로
+정규화하므로 다른 깊이 범위의 표시 밝기를 신호 크기로 직접 비교하지 않습니다.
+
 ## 실행·출력 규칙
 
 1. **저장소 루트에서 실행합니다:** `python3 src/<스크립트>.py …`. 단일 평면 촬영의 suite2p 활성 확인은
@@ -31,6 +53,8 @@ Z-stack·단일 평면 촬영 분석과 장비(rig) 보정. 공통 데이터·�
    - 스크립트 이름: 결과를 만든 파일 이름 그대로입니다. 그래서 `ls results/`가
      실제로 돌린 분석 목록이 됩니다.
    - 라벨: 밑줄 없이 대상을 적습니다(`scan9G25Q5Z6`, `bench2p`, `nikon-10x-0.3`).
+   - **다른 연구자(aeltona, yoshikih) 데이터는 `<뿌리>/collab/<연구자>/<스크립트 이름>/<동물>_<촬영일>_<라벨>/`**
+     에만 씁니다. jisooj 데이터와 섞이지 않게 `output_rules.py`가 양방향으로 막습니다.
    - `src/output_rules.py`가 검사하고, 어긋나면 실행하지 않습니다.
 4. **`results/`의 완료된 폴더는 고치거나 덮어쓰지 않습니다.** 조건이 바뀌면 라벨을
    바꿔 새 폴더로 실행합니다.
@@ -47,7 +71,12 @@ Z-stack·단일 평면 촬영 분석과 장비(rig) 보정. 공통 데이터·�
 새 세션이 올라오면 먼저 명세서가 있고 헤더와 맞는지 봅니다(규칙 6). 그다음 순서대로 실행합니다. 아래 예시는 이미 실행된 것이라 같은
 경로로 다시 돌리지 않습니다. 새 데이터에서는 동물·날짜·라벨을 바꿉니다.
 
-### 1. Z-stack → mean 볼륨
+### 1. Z-stack → median 볼륨
+
+기본 볼륨은 평면별 전체 프레임의 pixelwise median입니다. 프레임–median 상관은
+QC로만 기록하며 자동 제외하지 않습니다. 이후 공간 투영은 mean을 기본으로,
+maximum은 비교용으로 표시합니다. 과거 filtered-mean 결과와는 다른 방법이며
+기존 결과를 덮어쓰지 않고 새 라벨로 실행합니다.
 
 bench2p·mini2p 촬영은 모두 `QC/` 아래 있습니다.
 
@@ -102,19 +131,28 @@ python3 src/make_fov_projections.py \
     --output  results/make_fov_projections/ROS-2338_2026-09-11_mini2p
 ```
 
-### 5. 명세서 없는 / 다채널 스택
+### 5. 명세서 없는 / 다채널 스택 (콜라보)
+
+세션 identity는 `src/collab_sessions/<동물>_<촬영일>_<연구자>.json`에 선언하고
+파일 헤더와 대조해 검증합니다. 채널이 인터리브된 경우 분리한 뒤 동일한 레시피를
+적용합니다. 어느 검출기가 어느 라벨인지는 **세션마다 측정**하고 다른 세션 결과를
+재사용하지 않습니다.
 
 ```bash
-python3 src/build_multichannel_volume.py --wavelength 920 --channel 0 \
-    --output-root results/build_multichannel_volume/ROS-2349_2026-09-11_aeltona/volumes
+ID=src/collab_sessions/ROS-2350_2026-09-11_aeltona.json
+V=results/collab/aeltona/build_multichannel_volume/ROS-2350_2026-09-11_scan9G25U4GJ/volumes
+for wl in 920 1050; do for ch in 0 1; do
+  python3 src/build_multichannel_volume.py --identity $ID --wavelength $wl --channel $ch --output-root $V
+done; done
+python3 src/measure_channel_selection.py --runs $V \
+    --output results/collab/aeltona/measure_channel_selection/ROS-2350_2026-09-11_scan9G25U4GJ
 python3 src/render_two_colour.py \
-    --volume-root  results/build_multichannel_volume/ROS-2349_2026-09-11_aeltona/volumes \
-    --bridge-root  results/build_multichannel_volume/ROS-2349_2026-09-11_aeltona/bridge_volumes \
-    --output       results/render_two_colour/ROS-2349_2026-09-11_aeltona
+    --green-run   $V/ROS-2350_2026-09-11_920nm_ch3 \
+    --magenta-run $V/ROS-2350_2026-09-11_1050nm_ch4 \
+    --bridge-run  $V/ROS-2350_2026-09-11_1050nm_ch3 \
+    --channel-evidence results/collab/aeltona/measure_channel_selection/ROS-2350_2026-09-11_scan9G25U4GJ/channel_selection.json \
+    --output      results/collab/aeltona/render_two_colour/ROS-2350_2026-09-11_scan9G25U4GJ
 ```
-
-identity를 스크립트 안에 명시적으로 선언하고 파일과 대조해 검증합니다. 채널이
-인터리브된 경우 분리한 뒤 동일한 레시피를 적용합니다.
 
 ### 6. 오브젝티브 XY 캘리브레이션 측정
 
@@ -135,3 +173,21 @@ python3 src/measure_fov_size.py \
 1.131032226809358 µm/px가 그대로 재현됐습니다.
 **thorlabs_10x_0.5는 아직 미측정이라 nikon_10x_0.3 값으로 대체 중입니다** —
 [open_questions.md](open_questions.md) 참조.
+
+## 렌더 메소드 개발 상태 (2026-09-15)
+
+볼륨 생성 방법(median / 과거 filtered mean)과 아래 표시 방법은 별도입니다.
+
+| 메소드 | 내용 | 상태 |
+|---|---|---|
+| A | 전체 밝기 정규화 + oblique maximum projection | 유지; 최대 투영 비교용 |
+| B | 전체 percentile + asinh + 고정 평면 opacity | 역사적 비교용으로 보존; 기본 단색 AC에서 제외 |
+| C | 깊이별 정규화 + asinh + threshold + 물리 간격을 반영한 opacity | 유지 |
+| D | C와 같은 입력 cutoff를 asinh 전에 적용; 이후 threshold는 0 | 실험적; 두 색 renderer의 `--methods CD` |
+
+B는 삭제하지 않았습니다. 과거 잘못된 XY 보정으로 생성된 결과 폴더의 삭제는
+메소드 B 코드의 폐기와 다릅니다. D는 cloud의 정체를 판별하거나 soma/axon을
+선택적으로 보존하는 방법이 아닙니다. C와 D는 같은 볼륨으로 비교하며, 기존
+filtered-mean 볼륨을 쓰면 새 median 결과라고 부르지 않습니다.
+D는 정규화 직후 threshold를 적용하므로 asinh뿐 아니라 공간 재표본화와의
+순서도 달라집니다. 두 효과가 포함된 transfer-function 비교입니다.

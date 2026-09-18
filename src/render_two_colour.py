@@ -36,8 +36,8 @@ combined signal, and each plane deposits colour in proportion to each channel.
 Compositing the channels separately would let a bright green voxel fail to
 occlude the magenta behind it, which is not a consistent scene.
 
-**Hue here is qualitative.** The two labels differ about fortyfold in
-brightness, so a shared normalisation would render the magenta invisible; each
+**Hue here is qualitative.** The two labels can differ many-fold in
+brightness (about fortyfold on ROS-2349; the run records its own ratio), so a shared normalisation would render the magenta invisible; each
 channel is normalised independently, which means hue says which label dominates
 locally, not in what ratio. Stated on the figure rather than left implied.
 """
@@ -70,6 +70,7 @@ from cuboid_methods import (  # noqa: E402
     IMPROVED_CUBOID,
     IMPROVED_DISPLAY,
     depth_compensated_normalize,
+    pre_asinh_threshold_normalize,
 )
 from frozen_pipeline.bench2p_zstack_sideview import (  # noqa: E402
     _crop_and_pad_cuboid_render,
@@ -152,7 +153,7 @@ def render(green_volume, magenta_volume, spacing, config, method):
     output_shape = np.maximum(2, np.rint(spans / target_spacing).astype(int))
     zoom = tuple(float(v) for v in output_shape / np.asarray(green_volume.shape, float))
 
-    if method == "C":
+    if method in ("C", "D"):
         opacity = (
             float(config["target_optical_depth"]) / spans[0]
         ) * target_spacing
@@ -233,16 +234,45 @@ from output_rules import check_output  # noqa: E402
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--volume-root", type=Path, required=True)
-    parser.add_argument("--bridge-root", type=Path, required=True)
+    parser.add_argument("--green-run", type=Path, required=True,
+                        help="build_multichannel_volume run dir for the green label")
+    parser.add_argument("--magenta-run", type=Path, required=True,
+                        help="run dir for the magenta label (the other acquisition)")
+    parser.add_argument("--bridge-run", type=Path, required=True,
+                        help="run dir of the green label's detector in the magenta "
+                        "acquisition; the inter-stack shift is measured on it")
+    parser.add_argument("--channel-evidence", type=Path, required=True,
+                        help="JSON measured on THIS session saying why these channels "
+                        "carry these labels; never reuse another session's")
+    parser.add_argument("--identity", type=Path, help="Confirmed session declaration; historical input provenance remains unchanged")
+    parser.add_argument("--methods", default="BC", help="Any of BCD; use CD for the threshold comparison")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    args.output = check_output(args.output, __file__)
-    args.output.mkdir(parents=True, exist_ok=True)
+    if not args.methods or set(args.methods) - set("BCD"):
+        parser.error("--methods must contain only B, C, D")
 
-    green, green_prov = load(args.volume_root / "ROS-2349_2026-09-11_920nm_ch3")
-    magenta, magenta_prov = load(args.volume_root / "ROS-2349_2026-09-11_1050nm_ch4")
-    bridge, _ = load(args.bridge_root / "ROS-2349_2026-09-11_1050nm_ch3")
+    green, green_prov = load(args.green_run)
+    magenta, magenta_prov = load(args.magenta_run)
+    bridge, bridge_prov = load(args.bridge_run)
+    identity = green_prov["identity"]
+    if args.identity:
+        confirmed = json.loads(args.identity.read_text())
+        for key in ("animal_id", "date", "scan_id", "session_id", "operator", "objective"):
+            if confirmed[key] != identity[key]:
+                raise SystemExit(f"Confirmed identity differs in {key}; rebuild or resolve inputs first")
+        identity = confirmed
+    for name, prov in (("magenta", magenta_prov), ("bridge", bridge_prov)):
+        for key in ("animal_id", "date", "scan_id", "operator"):
+            if prov["identity"][key] != identity[key]:
+                raise SystemExit(f"{name} run {key} {prov['identity'][key]!r} != green's {identity[key]!r}")
+    if bridge_prov["channel_id"] != green_prov["channel_id"]:
+        raise SystemExit("the bridge must be the green label's detector in the other acquisition")
+    if bridge_prov["excitation_nm"] != magenta_prov["excitation_nm"]:
+        raise SystemExit("the bridge must come from the magenta acquisition")
+    evidence = json.loads(args.channel_evidence.read_text())
+    stem = f"{identity['animal_id']}_{identity['date']}"
+    args.output = check_output(args.output, __file__, identity["operator"])
+    args.output.mkdir(parents=True, exist_ok=False)
 
     spacing = list(green_prov["physical_spacing_zyx_um"])
     if magenta_prov["physical_spacing_zyx_um"] != spacing:
@@ -310,43 +340,52 @@ def main() -> int:
          "historical"),
         ("C", {**IMPROVED_CUBOID, "elevation_deg": IMPROVED_CUBOID["elevation_deg"]},
          "depth"),
+        ("D", {**IMPROVED_CUBOID, "signal_threshold": 0.0}, "pre_asinh"),
     ):
+        if method not in args.methods:
+            continue
         if display == "historical":
             g, g_meta = normalize_volume_for_display(green, **HISTORICAL_DISPLAY)
             m, m_meta = normalize_volume_for_display(magenta, **HISTORICAL_DISPLAY)
+        elif display == "pre_asinh":
+            g, g_meta = pre_asinh_threshold_normalize(green, post_asinh_threshold=IMPROVED_CUBOID["signal_threshold"], **IMPROVED_DISPLAY)
+            m, m_meta = pre_asinh_threshold_normalize(magenta, post_asinh_threshold=IMPROVED_CUBOID["signal_threshold"], **IMPROVED_DISPLAY)
         else:
             g, g_meta = depth_compensated_normalize(green, **IMPROVED_DISPLAY)
             m, m_meta = depth_compensated_normalize(magenta, **IMPROVED_DISPLAY)
         rgba, meta = render(g, m, spacing, config, method)
         del g, m
-        path = args.output / f"ROS-2349_2026-09-11__two_colour_{method}.png"
+        path = args.output / f"{stem}__two_colour_{method}.png"
         plt.imsave(path, rgba)
         figures[method] = str(path.relative_to(REPO))
         method_meta[method] = {"render": meta, "green_display": g_meta,
                                "magenta_display": m_meta}
         print(f"  method {method} -> {path.name}")
 
+    ratio = float(np.percentile(green, 99.99) / max(np.percentile(magenta, 99.99), 1e-9))
     provenance = {
-        "schema_version": "zstack_analysis.dev.two_colour_cuboid.v1",
+        "schema_version": "zstack_analysis.dev.two_colour_cuboid.v3",
+        "analysis_state": "exploratory",
+        "code_snapshot": {p.name: p.read_text() for p in (Path(__file__), HERE / "cuboid_methods.py")},
+        "input_provenance": {"green": green_prov, "magenta": magenta_prov, "bridge": bridge_prov},
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
-        "identity": green_prov["identity"],
+        "identity": identity,
+        "inputs": {"green_run": str(args.green_run.resolve()),
+                   "magenta_run": str(args.magenta_run.resolve()),
+                   "bridge_run": str(args.bridge_run.resolve())},
         "channels": {
-            "green": {"wavelength_nm": 920, "channel_id": 3,
+            "green": {"wavelength_nm": green_prov["excitation_nm"],
+                      "channel_id": green_prov["channel_id"],
                       "volume": green_prov["volume_path"], "colour_rgb": GREEN.tolist()},
-            "magenta": {"wavelength_nm": 1050, "channel_id": 4,
+            "magenta": {"wavelength_nm": magenta_prov["excitation_nm"],
+                        "channel_id": magenta_prov["channel_id"],
                         "volume": magenta_prov["volume_path"],
                         "colour_rgb": MAGENTA.tolist()},
         },
-        "channel_selection_evidence": {
-            "920_ch4": "bleed-through of ch3: correlation +0.41 falling to +0.11 "
-            "with depth, sd ratio 1.2%",
-            "1050_ch3": "same detector as the green channel, weak; used only as "
-            "the alignment bridge",
-            "1050_ch4": "uncorrelated with ch3 (r = 0.01-0.05) and relatively "
-            "stronger (sd ratio 16%) -- an independent label",
-        },
+        "channel_selection_evidence": evidence,
+        "channel_selection_evidence_file": str(args.channel_evidence.resolve()),
         "alignment": {
-            "measured_on": "ch3, shared by both acquisitions",
+            "measured_on": f"ch{green_prov['channel_id']}, shared by both acquisitions",
             "why": "green and magenta are different fluorophores; cross-correlating "
             "them against each other would measure nothing",
             "shift_zyx_px": [float(v) for v in shift],
@@ -362,9 +401,10 @@ def main() -> int:
         "physical_spans_zyx_um": (
             np.asarray(green.shape) * np.asarray(spacing)
         ).tolist(),
-        "hue_caveat": "Each channel is normalised independently because the two "
-        "labels differ about fortyfold in brightness; hue therefore says which "
-        "label dominates locally, not in what ratio.",
+        "brightness_ratio_green_over_magenta_p99_99": ratio,
+        "hue_caveat": f"Each channel is normalised independently because the two "
+        f"labels differ about {ratio:.0f}-fold in brightness (p99.99, raw); hue "
+        "therefore says which label dominates locally, not in what ratio.",
         "occlusion": "one transmittance shared by both channels, driven by the "
         "combined signal",
         "methods": method_meta,

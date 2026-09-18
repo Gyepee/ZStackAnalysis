@@ -150,3 +150,36 @@ run provenance**, otherwise a zeroed session cannot be placed in absolute stage
 coordinates afterwards. On 2026-09-11,
 `axesPosition_X + samplePosition_X = 24193.98` across the calibration series,
 which recovers the absolute location of that session's zero.
+
+## 6. mini2p depth is set by the µTlens, not the motor — 2026-09-17
+
+The mini2p focuses with a **µTlens**, a quartet of small lenses driven
+electrically, so the imaging plane can still be moved in Z after the baseplate is
+cemented. XY stays fixed; Z does not.
+
+ScanImage drives the µTlens as its single FastZ actuator, so the depth of a
+recording is in the TIFF header:
+
+| Field | Meaning |
+|---|---|
+| `SI.hFastZ.position` | µTlens setting for this recording (= `SI.hStackManager.zs`, `zsAllActuators`) |
+| `SI.hStackManager.stackActuator` | says `motor`, but it is the unused slow-stack setting (`hStackManager.enable = False`) |
+
+Section 5 does **not** apply to mini2p2: its motor is not initialised
+(`SI.hMotors.axesPosition = [0, 0, 0]`, header carries
+`MOTOR STAGE: initialization error`), so the motor fields carry no position.
+
+The FastZ number is ScanImage's commanded Z, not a calibrated tissue depth in
+µm — no µTlens calibration has been measured. Use it as a relative, repeatable
+setting: same number = same plane, and record it per recording — from
+2026-09-17 the collection manifest carries it as `utlens_z`.
+Operator-reported (jisooj, 2026-09-17); the field values are read from the ROS-2335
+2026-09-17 headers.
+
+## Operator confirmation — 2026-09-15
+
+jisooj confirmed that both yoshikih and aeltona use Nikon 16× 0.8 NA.
+ROS-2350 / 2026-09-11 / scan9G25U4GJ was also explicitly confirmed.
+This is an operator-reported objective identity, not a new pixel-size or PSF
+measurement. Preserve historical run manifests; record this confirmation in
+new runs. Do not infer the date of past objective changes from this statement.

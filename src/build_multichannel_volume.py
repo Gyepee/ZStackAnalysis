@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reference Z stack from aeltona's 2026-09-11 ROS-2349 session.
+"""Two-channel Z stack from another operator's bench2p session (written for aeltona's 2026-09-11 ROS-2349).
 
 Identity
 --------
@@ -26,9 +26,9 @@ The legacy averaging function indexes pages as
 `slice_index * frames_per_slice + local_index`, which assumes one channel; run
 unmodified it would average the two detectors together as if they were
 consecutive frames. So the channels are separated into single-channel TIFFs
-first and the legacy functions then run unmodified on one channel at a time.
-That keeps the method identical to every other stack in this project rather
-than reimplementing the recipe here.
+first, then the shared median baseline runs on each channel without frame
+rejection. Frozen cross-plane registration follows. Historical filtered-mean
+runs are a different method and remain unchanged.
 
 Calibration
 -----------
@@ -56,64 +56,36 @@ import tifffile
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-SCRATCH = Path(
-    os.environ.get(
-        "ZSTACK_SCRATCH",
-        "/tmp/claude-1007/-home-jisooj-Workspace/"
-        "6e9e28f6-9045-4c86-b0f0-5563741e4edc/scratchpad",
-    )
-)
+# De-interleaved single-channel TIFFs are written beside the run that uses them,
+# in `<run identity folder>/deinterleaved_tiffs/`, so the folder name says what
+# it holds. They are regenerable intermediates (about 1.5 GB per channel).
 sys.path.insert(0, str(REPO / "src"))
 
 from frozen_pipeline.bench2p_zstack import (  # noqa: E402
     StackMetadata,
-    sha256_file,
     write_csv,
     write_json,
     write_ome_volume,
 )
 from frozen_pipeline.bench2p_zstack_single import (  # noqa: E402
     apply_cross_plane_registration,
-    mean_stack_frame_filtered,
 )
+from stack_baseline import median_stack_with_qc, PIPELINE, file_identity, code_records
 from rig_geometry import pixel_size_um  # noqa: E402
 
-SESSION = Path(
-    "/datajoint-data/data/aeltona/"
-    "AA_ROS-2349_2026-09-11_scan9G25RM8Y_sess9G25RM8Y"
-)
+# Session identity is declared per session in src/collab_sessions/<animal>_<date>_<operator>.json
+# and passed with --identity. Everything declared there is read back from the
+# TIFF and cross-checked in `verify_identity` before anything is computed.
+SESSION: Path
+IDENTITY: dict
 
-# Declared, not inferred. Everything here is read back from the TIFF and
-# cross-checked in `verify_identity` before anything is computed.
-IDENTITY = {
-    "operator": "aeltona",
-    "animal_id": "ROS-2349",
-    "date": "2026-09-11",
-    "scan_id": "scan9G25RM8Y",
-    "session_id": "sess9G25RM8Y",
-    "setup_type": "bench2p",
-    "acquisition_type": "zstack_imaging",
-    "objective": "nikon_16x_0.8",
-    "objective_note": "Stated by jisooj on 2026-09-11 (aeltona's lens). Not in "
-    "the data: this session has no collection manifest. It is the objective "
-    "SI.objectiveResolution = 39.8402 actually belongs to, so for THIS session "
-    "the recorded constant is the right one -- unlike jisooj's 10x stacks.",
-    "manifest_source": "declared in this project by jisooj, 2026-09-11; nothing "
-    "was written into aeltona's data root",
-    "stacks": {
-        "920": {"file": "zstacks/AA_ROS-2349_zstack920_00001.tif",
-                "excitation_nm": 920, "power_percent": 40},
-        "1050": {"file": "zstacks/AA_ROS-2349_zstack1050_00001.tif",
-                 "excitation_nm": 1050, "power_percent": 20},
-    },
-}
 
 CONFIG = {
-    "aggregation": "mean",
+    "aggregation": "median",
     "discard_initial_frames_per_slice": 0,
     "drift_qc_frames": 5,
     "drift_qc_p95_threshold_px": 3.0,
-    "frame_stability_filter": {"enabled": True, "mad_k": 3.0, "min_keep_fraction": 0.3},
+    "frame_stability_filter": {"enabled": False},
     "cross_plane_registration": {
         "enabled": True, "mad_k": 3.0, "max_step_shift_px": 10.0,
         "upsample_factor": 10,
@@ -234,13 +206,18 @@ from output_rules import check_output  # noqa: E402
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--identity", type=Path, required=True,
+                        help="src/collab_sessions/<animal>_<date>_<operator>.json")
     parser.add_argument("--wavelength", default="920", choices=["920", "1050"])
     parser.add_argument("--channel", type=int, default=0,
                         help="index into SI.hChannels.channelSave")
     parser.add_argument("--output-root", type=Path, required=True,
                         help="run directory to write volumes into")
     args = parser.parse_args()
-    args.output_root = check_output(args.output_root, __file__)
+    global SESSION, IDENTITY
+    IDENTITY = json.loads(args.identity.read_text())
+    SESSION = Path(IDENTITY["session_dir"])
+    args.output_root = check_output(args.output_root, __file__, IDENTITY["operator"])
 
     spec = IDENTITY["stacks"][args.wavelength]
     source = SESSION / spec["file"]
@@ -273,7 +250,8 @@ def main() -> int:
 
     single = split_channel(
         source, info, args.channel,
-        SCRATCH / "aeltona_ref" / f"{args.wavelength}_ch{channel_id}.tif",
+        args.output_root.parent / "deinterleaved_tiffs"
+        / f"{args.wavelength}nm_ch{channel_id}.tif",
     )
 
     z_um = list(
@@ -282,13 +260,10 @@ def main() -> int:
     )
     metadata = make_metadata(single, info, assumed_px, [float(z) for z in z_um])
 
-    filt = CONFIG["frame_stability_filter"]
-    volume, frame_rows, page_count = mean_stack_frame_filtered(
+    volume, frame_rows, page_count = median_stack_with_qc(
         metadata,
         discard_initial_frames=CONFIG["discard_initial_frames_per_slice"],
         drift_qc_frames=CONFIG["drift_qc_frames"],
-        mad_k=filt["mad_k"],
-        min_keep_fraction=filt["min_keep_fraction"],
     )
     reg = CONFIG["cross_plane_registration"]
     registered, reg_rows = apply_cross_plane_registration(
@@ -301,11 +276,11 @@ def main() -> int:
         args.output_root
         / f"{IDENTITY['animal_id']}_{IDENTITY['date']}_{args.wavelength}nm_ch{channel_id}"
     )
-    run_dir.mkdir(parents=True, exist_ok=True)
+    run_dir.mkdir(parents=True, exist_ok=False)
     volume_path = run_dir / (
         f"{IDENTITY['animal_id']}_{IDENTITY['date']}_{IDENTITY['scan_id']}"
         f"__{args.wavelength}nm_ch{channel_id}__{metadata.n_slices}"
-        "_plane_mean_volume.ome.tif"
+        "_plane_median_volume.ome.tif"
     )
     write_ome_volume(
         volume_path, registered,
@@ -325,9 +300,11 @@ def main() -> int:
     kept = np.asarray([r["frames_kept"] for r in frame_rows], dtype=float)
 
     provenance = {
-        "schema_version": "zstack_analysis.dev.zstack_volume.v2",
-        "pipeline": "bench2p_zstack_single recipe (frame-stability filter + "
-        "cumulative cross-plane XY registration) on one de-interleaved channel",
+        "schema_version": "zstack_analysis.dev.zstack_volume.v3",
+        "identity_file": str(args.identity.resolve()),
+        "pipeline": PIPELINE,
+        "pipeline_source": "src/stack_baseline.py; frozen cross-plane registration",
+        "code_records": code_records(),
         "analysis_state": "exploratory",
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "identity": IDENTITY,
@@ -347,7 +324,7 @@ def main() -> int:
         "channels_saved": info["channels_saved"],
         "channel_deinterleaved": True,
         "source_path": str(source),
-        "source_sha256": sha256_file(source),
+        "source_file_identity": file_identity(source),
         "source_size_bytes": source.stat().st_size,
         "deinterleaved_path": str(single),
         "scanimage": info,
@@ -360,9 +337,7 @@ def main() -> int:
             "um_per_px": assumed_px,
             "recorded_um_per_px": recorded_px,
             "recorded_agrees": True,
-            "basis": "Objective stated by jisooj as nikon_16x_0.8. That is the "
-            "objective SI.objectiveResolution = 39.8402 belongs to, so the "
-            "recorded constant applies to this session and the two agree.",
+            "basis": IDENTITY["objective_note"],
         },
         "n_slices": metadata.n_slices,
         "frames_per_slice": metadata.frames_per_slice,
@@ -375,7 +350,7 @@ def main() -> int:
         "frame_rate_hz": metadata.frame_rate_hz,
         "config": CONFIG,
         "volume_path": str(volume_path),
-        "volume_sha256": sha256_file(volume_path),
+        "volume_file_identity": file_identity(volume_path),
         "qc": {
             "mean_frames_kept": float(kept.mean()),
             "total_frames_dropped": int(sum(r["frames_dropped"] for r in frame_rows)),

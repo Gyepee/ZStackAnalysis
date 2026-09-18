@@ -25,7 +25,8 @@ DataLibrary holds shared aligned inputs when applicable; raw Z-stack inputs stil
   versions as different methods unless equivalence has been explicitly tested.
   State all such differences in the comparison.
 - Layout and the run/output rule are in README.md ("무엇이 어디 있나", "실행·출력
-  규칙"): code in `src/`, output under `results|scratch/<script>/<animal>_<date>_<label>/` (FOV size
+  규칙"): code in `src/`, output under `results|scratch/<script>/<animal>_<date>_<label>/`, other
+  operators' data (aeltona, yoshikih) only under `results|scratch/collab/<operator>/<script>/…` (FOV size
   measurements in `fov_size_calibration/<date>_<rig>_<objective>/`),
   enforced by `src/output_rules.py`. Decisions are in `rules.md`, open items in
   `open_questions.md`.

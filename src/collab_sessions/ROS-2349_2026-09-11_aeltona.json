@@ -1,0 +1,25 @@
+{
+  "session_dir": "/datajoint-data/data/aeltona/AA_ROS-2349_2026-09-11_scan9G25RM8Y_sess9G25RM8Y",
+  "operator": "aeltona",
+  "animal_id": "ROS-2349",
+  "date": "2026-09-11",
+  "scan_id": "scan9G25RM8Y",
+  "session_id": "sess9G25RM8Y",
+  "setup_type": "bench2p",
+  "acquisition_type": "zstack_imaging",
+  "objective": "nikon_16x_0.8",
+  "objective_note": "Stated by jisooj on 2026-09-11 (aeltona's lens). Not in the data: this session has no collection manifest. nikon_16x_0.8 is the objective SI.objectiveResolution = 39.8402 belongs to, so the recorded constant applies; build_multichannel_volume.py asserts the agreement.",
+  "manifest_source": "declared in this project by jisooj, 2026-09-11; nothing was written into aeltona's data root",
+  "stacks": {
+    "920": {
+      "file": "zstacks/AA_ROS-2349_zstack920_00001.tif",
+      "excitation_nm": 920,
+      "power_percent": 40
+    },
+    "1050": {
+      "file": "zstacks/AA_ROS-2349_zstack1050_00001.tif",
+      "excitation_nm": 1050,
+      "power_percent": 20
+    }
+  }
+}

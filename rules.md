@@ -71,6 +71,18 @@ deleted on 2026-09-14; they remain in git history at commit `b8342e8`).
 **`JJ_ROS-3338_2026-08-21_scan9G1T9SOK` is ROS-2335 in its name too.** Folder
 and TIFF renamed; the header never held the label.
 
+## Settled 2026-09-15
+
+**Collaborators' data has its own results tree:
+`results|scratch/collab/<operator>/<script>/<animal>_<date>_<label>/`** (aeltona,
+yoshikih), so it never mixes with jisooj's own. `src/output_rules.py` refuses
+either one in the other's tree. The three ROS-2349 folders were moved there
+unchanged; their provenance keeps the old absolute paths, which the renderer
+already resolves beside the provenance file. Session identity for collaborator
+data is declared in `src/collab_sessions/<animal>_<date>_<operator>.json`, and
+the channel-to-label assignment is measured per session
+(`measure_channel_selection.py`), never carried over from another session.
+
 ## Things worth not rediscovering
 
 - **High-pass before any registration.** It rescued the XY calibration (a
