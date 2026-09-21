@@ -127,7 +127,7 @@ def main() -> int:
     if not objective:
         raise SystemExit(
             f"{manifest['scan_id']}: manifest has no `objective`; fill it with the user "
-            "(DataGovernance/collection_manifest_template.md)"
+            "(DataGovernance/contract_collection_manifest.md)"
         )
     zoom = float(frame_data["SI.hRoiManager.scanZoomFactor"])
 

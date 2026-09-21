@@ -59,7 +59,7 @@ one). None was ingested. Read raw z stacks with
 `--data-root /datajoint-data/data/jisooj/QC`.
 
 **A missing or wrong manifest is fixed with the user, not by a stored script.**
-Draft it from the [template](../DataGovernance/collection_manifest_template.md)
+Draft it from the [template](../DataGovernance/contract_collection_manifest.md)
 and the TIFF header, show which values came from the header and which need the
 user, write only what the user confirms, and add one line to
 [session_findings.md](session_findings.md). Where manifest and header disagree,

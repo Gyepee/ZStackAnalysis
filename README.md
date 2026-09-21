@@ -61,7 +61,7 @@ Z-stack·단일 평면 촬영 분석과 장비(rig) 보정. 공통 데이터·�
 5. **확정할 결과는 처음부터 `results/`로 실행합니다.** `scratch/`에서 옮기면 안의
    provenance 경로가 거짓이 됩니다.
 6. **원시 명세서가 없거나 틀리면 고치기 전에 사용자와 확인합니다.**
-   [명세서 템플릿](../DataGovernance/collection_manifest_template.md)과 TIFF 헤더로
+   [명세서 템플릿](../DataGovernance/contract_collection_manifest.md)과 TIFF 헤더로
    초안을 만들어 보여주고, 확인받은 값만 씁니다. 교정 스크립트나 원본 사본은 남기지
    않고 `session_findings.md`에 한 줄만 적습니다.
 7. **스크립트 없이 만든 결과**는 `results/manual_<무엇>/`에 두고 만든 방법을 적습니다.
