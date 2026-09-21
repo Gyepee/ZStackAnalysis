@@ -1,4 +1,4 @@
-# Session findings
+# 기록: 세션별 확인 결과
 
 One line per session: the single thing worth remembering about it.
 
@@ -9,7 +9,7 @@ anything, so it is the honest measure of how much of a stack is real. The full
 table was produced by `audit_pre_calibration_runs.py` (deleted with the legacy runs on 2026-09-12); these numbers
 are from 2026-09-11.
 
-Objective per date is in [rig_facts.md](rig_facts.md). Because axial
+Objective per date is in [facts_rig.md](facts_rig.md). Because axial
 resolution goes as 1/NA², **sessions with different objectives cannot be
 compared by eye** — see the NA column.
 
@@ -61,8 +61,8 @@ compared by eye** — see the NA column.
 
 ## What the sessions say together
 
-Conclusions drawn from these tables live in [rules.md](rules.md) (judge by
-correlation, motion is not limiting) and [open_questions.md](open_questions.md)
+Conclusions drawn from these tables live in [rules_zstack.md](rules_zstack.md) (judge by
+correlation, motion is not limiting) and [questions_open.md](questions_open.md)
 (why the September decline happened).
 
 - 2026-09-15: ROS-2350 / 2026-09-11 / scan9G25U4GJ: jisooj confirmed Nikon 16× (nikon_16x_0.8); updated local session declaration, historical manifests preserved.

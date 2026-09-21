@@ -14,7 +14,7 @@ ROS-2338, 2026-09-11, bench2p, objective **nikon_10x_0.3** (NA 0.3), 100 slices
 x 2 um, 512x512. The objective differs from every earlier jisooj stack
 (thorlabs_10x_0.5) and its axial FWHM is 16.8 um against 5.9 um, so these
 volumes are NOT directly comparable to 2026-09-08 by eye. See
-rig_facts.md section 3.
+facts_rig.md section 3.
 
 | scan       | zoom | z range (relative)      | frames/slice |
 |------------|------|-------------------------|--------------|

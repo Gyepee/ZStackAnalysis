@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render cuboid views of the volumes in an explicitly supplied run.
 
-Two methods, kept as a complementary pair (see rules.md, "Method pair"):
+Two methods, kept as a complementary pair (see rules_zstack.md, "Method pair"):
 
 * **A — oblique MIP.** Brightness is real signal; no occlusion, so no depth
   ordering, and the maximum along each ray is almost always a superficial voxel.

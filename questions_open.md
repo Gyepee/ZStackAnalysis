@@ -1,8 +1,8 @@
-# Open questions — current state
+# 질문: 열린 항목
 
 Status: last checked 2026-09-14 against the rules, the evidence folder and the
 QC root. Re-check before relying on an item; move it into
-[rules.md](rules.md) when the user settles it.
+[rules_zstack.md](rules_zstack.md) when the user settles it.
 
 **The rig collection tool writes wrong manifests.** On 2026-09-11 it wrote
 `zstack_imaging` for five single-plane recordings and left Z start/end empty on

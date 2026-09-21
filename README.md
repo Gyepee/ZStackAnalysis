@@ -7,10 +7,10 @@ Z-stack·단일 평면 촬영 분석과 장비(rig) 보정. 공통 데이터·�
 
 | 항목 | 종류 | 내용 |
 |---|---|---|
-| `rules.md` | 의도 | 확정된 결정과 근거. 사용자 결정으로만 바뀝니다 |
-| `open_questions.md` | 상태 | 아직 열린 질문. 확인 시각이 적혀 있습니다 |
-| `rig_facts.md` | 사실 | rig별 반전축·오브젝티브·NA·XY 캘리브레이션 설명 |
-| `session_findings.md` | 기록 | 세션별로 알아낸 것 한 줄씩 |
+| `rules_zstack.md` | 의도 | 확정된 결정과 근거. 사용자 결정으로만 바뀝니다 |
+| `questions_open.md` | 상태 | 아직 열린 질문. 확인 시각이 적혀 있습니다 |
+| `facts_rig.md` | 사실 | rig별 반전축·오브젝티브·NA·XY 캘리브레이션 설명 |
+| `log_session_findings.md` | 기록 | 세션별로 알아낸 것 한 줄씩 |
 | `src/` | 코드 | 재사용 스크립트, `rig_geometry.json`(보정값 단일 출처), `frozen_pipeline/`(고치지 않는 레시피) |
 | `fov_size_calibration/` | 측정 | 오브젝티브별 FOV 크기(µm/px) 측정 결과. git 추적 |
 | `results/` | 결과 | 분석 결과. git 제외, 덮어쓰지 않음 |
@@ -23,7 +23,7 @@ Z-stack·단일 평면 촬영 분석과 장비(rig) 보정. 공통 데이터·�
 ## 동물별 큐보이드 결과 찾기
 
 `results/render_cuboids/`에 결과가 없다고 원본 촬영이 없는 것은 아닙니다.
-잘못된 XY 보정으로 만든 과거 결과는 2026-09-12에 삭제했습니다(`rules.md`).
+잘못된 XY 보정으로 만든 과거 결과는 2026-09-12에 삭제했습니다(`rules_zstack.md`).
 새 동물은 DataGovernance의 `raw ls --animal …`에서 실제 업로드를 찾고,
 명세서·TIFF 헤더를 확인한 뒤 `build_volumes` → `render_cuboids` 순서로 재생성합니다.
 브라우저 목록과 실제 폴더 이름이 다르면 조회 시각과 현재 파일을 다시 확인하고,
@@ -63,7 +63,7 @@ Z-stack·단일 평면 촬영 분석과 장비(rig) 보정. 공통 데이터·�
 6. **원시 명세서가 없거나 틀리면 고치기 전에 사용자와 확인합니다.**
    [명세서 템플릿](../DataGovernance/contract_collection_manifest.md)과 TIFF 헤더로
    초안을 만들어 보여주고, 확인받은 값만 씁니다. 교정 스크립트나 원본 사본은 남기지
-   않고 `session_findings.md`에 한 줄만 적습니다.
+   않고 `log_session_findings.md`에 한 줄만 적습니다.
 7. **스크립트 없이 만든 결과**는 `results/manual_<무엇>/`에 두고 만든 방법을 적습니다.
 
 ## 루틴
@@ -172,7 +172,7 @@ python3 src/measure_fov_size.py \
 블록에 `status: measured`로 옮겨 적습니다. 2026-09-14에 옮긴 원시 경로로 다시 실행해
 1.131032226809358 µm/px가 그대로 재현됐습니다.
 **thorlabs_10x_0.5는 아직 미측정이라 nikon_10x_0.3 값으로 대체 중입니다** —
-[open_questions.md](open_questions.md) 참조.
+[questions_open.md](questions_open.md) 참조.
 
 ## 렌더 메소드 개발 상태 (2026-09-15)
 

@@ -1,4 +1,4 @@
-# ZStackAnalysis working rules
+# ZStackAnalysis 작업 규칙
 
 Follow ../AGENTS.md. Shared data/config access starts at ../DataGovernance/README.md.
 Read the rig reference for Z-stack work; keep FOV size calibrations and analysis outputs here.
@@ -28,20 +28,20 @@ DataLibrary holds shared aligned inputs when applicable; raw Z-stack inputs stil
   규칙"): code in `src/`, output under `results|scratch/<script>/<animal>_<date>_<label>/`, other
   operators' data (aeltona, yoshikih) only under `results|scratch/collab/<operator>/<script>/…` (FOV size
   measurements in `fov_size_calibration/<date>_<rig>_<objective>/`),
-  enforced by `src/output_rules.py`. Decisions are in `rules.md`, open items in
-  `open_questions.md`.
+  enforced by `src/output_rules.py`. Decisions are in `rules_zstack.md`, open items in
+  `questions_open.md`.
 - Keep development runs, figures, and experimental methods in this project.
 - Do not write development artifacts back into LabGraph.
 - LabGraph receives only a deliberately selected, tested final integration.
 - Judge a stack by frame-to-frame correlation, not brightness; report usable depth
-  with any claim (details in `rules.md`).
+  with any claim (details in `rules_zstack.md`).
 - The default baseline is per-plane pixelwise median over all usable frames.
 - Frame-to-median correlations are descriptive QC; do not silently reject frames.
 - Produce mean projections as the primary view and maximum projections only as a
   clearly labeled comparison.
 - Never call this workflow axial-motion or 3-D motion correction.
 - Preserve ScanImage Z coordinates and physical voxel spacing in outputs.
-- Before rendering, comparing or any spatial statement, read `rig_facts.md`:
+- Before rendering, comparing or any spatial statement, read `facts_rig.md`:
   per-rig raw-TIFF flip axis, objective and axial PSF, XY pixel size. Values come
   from `src/rig_geometry.json` via `src/rig_geometry.py` — never hardcode a flip
   axis or pixel size, and never use `SI.objectiveResolution`.

@@ -1,10 +1,10 @@
-# Rules — what this department has decided
+# 규칙: Z-stack 분석
 
 Intent: settled decisions and the reasoning they rest on. Change only by a
 user decision, and add the date. What is still open is in
-[open_questions.md](open_questions.md); measured rig values are in
-[rig_facts.md](rig_facts.md); per-session findings are in
-[session_findings.md](session_findings.md).
+[questions_open.md](questions_open.md); measured rig values are in
+[facts_rig.md](facts_rig.md); per-session findings are in
+[log_session_findings.md](log_session_findings.md).
 
 ## Settled 2026-09-11
 
@@ -62,7 +62,7 @@ one). None was ingested. Read raw z stacks with
 Draft it from the [template](../DataGovernance/contract_collection_manifest.md)
 and the TIFF header, show which values came from the header and which need the
 user, write only what the user confirms, and add one line to
-[session_findings.md](session_findings.md). Where manifest and header disagree,
+[log_session_findings.md](log_session_findings.md). Where manifest and header disagree,
 the header is the draft's default for `acquisition_type`
 (`SI.hStackManager.enable`) and `z_stack.start_um`/`end_um`. One-off correction
 scripts and before-snapshots are not kept (the 2026-09-08..14 ones were
