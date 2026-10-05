@@ -53,10 +53,11 @@ bench2p acquisition up to 2026-09-08 depends on it.
 
 ## Settled 2026-09-14
 
-**Every jisooj bench2p acquisition lives in `QC/`; the main root holds behaviour
-sessions only.** 54 folders moved on 2026-09-14 (38 without a manifest, 16 with
-one). None was ingested. Read raw z stacks with
-`--data-root /datajoint-data/data/jisooj/QC`.
+**Every jisooj acquisition, z stacks included, lives in the main root
+`/datajoint-data/data/jisooj`.** The temporary `QC/` folder (behaviour-free
+acquisitions, 2026-09-10 ~ 09-28) was merged back on 2026-10-02 so uploads have a
+single destination. Pick z stacks by the manifest's `acquisition_type`, not by folder.
+Read raw z stacks with `--data-root /datajoint-data/data/jisooj`.
 
 **A missing or wrong manifest is fixed with the user, not by a stored script.**
 Draft it from the [template](../DataGovernance/contract_collection_manifest.md)

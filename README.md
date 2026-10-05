@@ -78,11 +78,11 @@ QC로만 기록하며 자동 제외하지 않습니다. 이후 공간 투영은 
 maximum은 비교용으로 표시합니다. 과거 filtered-mean 결과와는 다른 방법이며
 기존 결과를 덮어쓰지 않고 새 라벨로 실행합니다.
 
-bench2p·mini2p 촬영은 모두 `QC/` 아래 있습니다.
+bench2p·mini2p 촬영은 메인 원시 루트 `/datajoint-data/data/jisooj`에 있습니다(`QC/`는 2026-10-02 합침). z-stack은 명세서 `acquisition_type`으로 고릅니다.
 
 ```bash
 python3 src/build_volumes.py \
-    --data-root /datajoint-data/data/jisooj/QC \
+    --data-root /datajoint-data/data/jisooj \
     --animal ROS-2338 --date 2026-09-11 \
     --scans scan9G25Q5Z6 scan9G25Q8VL \
     --output-root results/build_volumes/ROS-2338_2026-09-11_bench2p
@@ -93,7 +93,7 @@ mini2p QC는 ScanImage 설정 때문에 setup이 `unknown`으로 해석되므로
 
 ```bash
 python3 src/build_volumes.py \
-    --data-root /datajoint-data/data/jisooj/QC \
+    --data-root /datajoint-data/data/jisooj \
     --animal ROS-2338 --date 2026-09-11 --scans scan9G25VDIC \
     --allow-setup bench2p unknown \
     --output-root results/build_volumes/ROS-2338_2026-09-11_mini2p
@@ -127,7 +127,7 @@ python3 src/inspect_stack.py \
 
 ```bash
 python3 src/make_fov_projections.py \
-    --session /datajoint-data/data/jisooj/QC/JJ_ROS-2338_2026-09-11_scan9G25VJCZ_sess9G25VJCZ \
+    --session /datajoint-data/data/jisooj/JJ_ROS-2338_2026-09-11_scan9G25VJCZ_sess9G25VJCZ \
     --output  results/make_fov_projections/ROS-2338_2026-09-11_mini2p
 ```
 
@@ -161,7 +161,7 @@ python3 src/render_two_colour.py \
 
 ```bash
 python3 src/measure_fov_size.py \
-    --data-root /datajoint-data/data/jisooj/QC \
+    --data-root /datajoint-data/data/jisooj \
     --animal ROS-2338 --date 2026-09-11 \
     --scans scan9G25QSLX scan9G25QT4I scan9G25QS6X scan9G25QTMG scan9G25QROY \
     --objective nikon_10x_0.3 \

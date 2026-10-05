@@ -98,7 +98,7 @@ def main() -> int:
         "--session",
         type=Path,
         default=Path(
-            "/datajoint-data/data/jisooj/QC/"
+            "/datajoint-data/data/jisooj/"
             "JJ_ROS-2335_2026-09-10_scan9G2575QR_sess9G2575QR"
         ),
     )
