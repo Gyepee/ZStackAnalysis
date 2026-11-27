@@ -1,93 +1,71 @@
 # 사실: rig별 측정값
 
-Consult this before rendering, comparing or making any spatial statement.
-Machine-readable twin: [`src/rig_geometry.json`](src/rig_geometry.json) —
-load that from code rather than hardcoding a flip axis or a pixel size.
-Measurement data (numbers and figures): [`fov_size_calibration/2026-09-11_bench2p_nikon-10x-0.3/`](fov_size_calibration/2026-09-11_bench2p_nikon-10x-0.3/).
+렌더·비교·공간에 관한 서술 전에 이 문서를 본다. 기계가 읽는 사본은 [`src/rig_geometry.json`](src/rig_geometry.json)이다. 코드에서는 뒤집힘 축이나 픽셀 크기를 직접 적지 말고 이 파일을 읽는다. 측정 데이터(숫자·그림)는 [`fov_size_calibration/2026-09-11_bench2p_nikon-10x-0.3/`](fov_size_calibration/2026-09-11_bench2p_nikon-10x-0.3/)에 있다.
 
-## 1. Raw TIFFs are mirrored, on a different axis per rig
+## 1. 원시 TIFF는 장비마다 다른 축으로 뒤집혀 있다
 
-| Rig | Mirror | Z-Y-X volume | 2-D Y-X image |
+| 장비 | 뒤집힘 | Z-Y-X 볼륨 | 2차원 Y-X 영상 |
 |---|---|---|---|
-| **bench2p** | **vertical (up-down)** — flip Y | `np.flip(vol, axis=1)` | `np.flip(img, axis=0)` |
-| **mini2p** | **horizontal (left-right)** — flip X | `np.flip(vol, axis=2)` | `np.flip(img, axis=1)` |
+| **bench2p** | **위아래** — Y 뒤집기 | `np.flip(vol, axis=1)` | `np.flip(img, axis=0)` |
+| **mini2p** | **좌우** — X 뒤집기 | `np.flip(vol, axis=2)` | `np.flip(img, axis=1)` |
 
-Recorded nowhere in the ScanImage metadata or the collection manifest. Resolve
-the rig from `setup_type` in `collection_manifest.json` — the ScanImage cfg/usr
-path is only a fallback and returns `unknown` for the QC config.
+ScanImage 메타데이터에도 collection manifest에도 기록돼 있지 않다. 장비는 `collection_manifest.json`의 `setup_type`으로 정한다. ScanImage cfg/usr 경로는 예비 수단이며 QC 설정에서는 `unknown`을 돌려준다.
 
-**Because the two rigs mirror on different axes, an uncorrected cross-rig
-comparison shows artifactual structural differences.** Apply the flip before
-rendering, comparing, or making any left/right or dorsal/ventral statement.
+**두 장비가 다른 축으로 뒤집히므로, 보정하지 않고 장비 간 비교를 하면 없는 구조 차이가 보인다.** 렌더·비교·좌우나 등배 방향 서술 전에 반드시 뒤집는다.
 
-Renders produced before 2026-09-10 are uncorrected. A reproduction that adds the
-flip differs from the archived PNG by exactly that mirror — expected, not a
-reproduction failure.
+2026-09-10 이전 렌더는 보정되지 않았다. 뒤집기를 넣어 재현하면 보관된 PNG와 정확히 그 거울상만큼 다르다. 예상된 차이이며 재현 실패가 아니다.
 
-## 2. Objective and NA
+## 2. 대물렌즈와 NA
 
-| Rig | Operator | Dates | Objective | NA | µm/px |
+| 장비 | 실험자 | 기간 | `objective` | NA | µm/px |
 |---|---|---|---|---|---|
-| bench2p | jisooj | ≤ 2026-09-08 | thorlabs_10x_0.5 | 0.5 | 1.13 @ zoom 2.5 |
-| bench2p | jisooj | from 2026-09-11 | nikon_10x_0.3 | 0.3 | 1.13 @ zoom 2.5 |
-| bench2p | yoshikih | 2026-06-21 ref | nikon_16x_0.8 | 0.8 | 0.73 @ zoom 2.5 |
-| mini2p | jisooj | all (fixed) | mini2p_3x_0.45 | 0.45 | 1.61 @ zoom 1 |
+| bench2p | jisooj | 2026-09-08까지 | thorlabs_10x_0.5 | 0.5 | zoom 2.5에서 1.13 |
+| bench2p | jisooj | 2026-09-11부터 | nikon_10x_0.3 | 0.3 | zoom 2.5에서 1.13 |
+| bench2p | yoshikih | 2026-06-21 기준 | nikon_16x_0.8 | 0.8 | zoom 2.5에서 0.73 |
+| mini2p | jisooj | 전체(고정) | mini2p_3x_0.45 | 0.45 | zoom 1에서 1.61 |
 
-In the manifests as the `objective` key since 2026-09-11; backfilled into all 34
-existing manifests (recorded in git history). **Not** recoverable from the
-TIFFs — `SI.objectiveResolution` does not track the mounted objective.
+2026-09-11부터 manifest의 `objective` 키에 적는다. 당시 manifest 34개에 소급해 채웠다(git 이력에 기록). TIFF에서는 되살릴 수 **없다**. `SI.objectiveResolution`은 장착된 대물렌즈를 따라가지 않는다.
 
-## 3. Axial resolution follows NA², so it differs 7.6× across these objectives
+**실험자 확인(2026-09-15):** jisooj가 yoshikih와 aeltona 모두 Nikon 16× 0.8 NA를 쓴다고 확인했다. ROS-2350 / 2026-09-11 / scan9G25U4GJ도 명시적으로 확인했다. 실험자가 알려 준 대물렌즈 정보이며 새 픽셀 크기·PSF 측정이 아니다. 과거 실행 manifest는 보존하고 새 실행에 이 확인을 기록한다. 이 진술로 과거 대물렌즈 교체 날짜를 추론하지 않는다.
+
+## 3. 축 방향 해상도는 NA²를 따르므로 이 렌즈들 사이에서 7.6배 차이 난다
 
 `FWHM_z = 0.626·λ / (n − √(n² − NA²))`, λ 920 nm, n 1.33:
 
-| Objective | NA | axial FWHM | planes at 2 µm step |
+| 대물렌즈 | NA | 축 방향 반치폭 | 2 µm 간격 평면 수 |
 |---|---|---|---|
-| nikon_16x | 0.8 | ≈ 2.2 µm | ~1 |
-| thorlabs_10x | 0.5 | ≈ 5.9 µm | ~3 |
-| mini2p_3x | 0.45 | ≈ 7.3 µm | ~3.7 |
-| **nikon_10x** | **0.3** | **≈ 16.8 µm** | **~8.4** |
+| nikon_16x | 0.8 | ≈ 2.2 µm | 약 1 |
+| thorlabs_10x | 0.5 | ≈ 5.9 µm | 약 3 |
+| mini2p_3x | 0.45 | ≈ 7.3 µm | 약 3.7 |
+| **nikon_10x** | **0.3** | **≈ 16.8 µm** | **약 8.4** |
 
-Valid for NA ≤ 0.7; the NA 0.8 row is an extrapolation.
+NA 0.7 이하에서 맞는 식이다. NA 0.8 행은 외삽이다.
 
-**How to use it.** Axial goes as 1/NA², lateral only as 1/NA, so low NA degrades
-Z specifically — which is exactly what "streaking" looks like.
+**쓰는 법.** 축 방향 해상도는 1/NA², 가로 해상도는 1/NA로만 변하므로 NA가 낮으면 Z가 특히 나빠진다. 이것이 바로 "줄무늬(streaking)"의 모습이다.
 
-- At NA 0.3 a point source spans ~8–9 planes at half maximum. **Streaking of that
-  extent on 2026-09-11 data is optics, not motion.**
-- The 2026-08-27 / 09-08 streaking spanned most of 198 µm at NA 0.5, where the
-  PSF buys ~3 planes. **That one is real motion.**
-- Never compare streaking across those dates by eye: identical motion looks
-  2.85× more streaked at NA 0.3. Separator: a cell's lateral centroid versus z
-  is independent of PSF width, so **centroid wander measures motion and axial
-  FWHM measures optics**.
-- The bench2p survey is now axially blurrier than the mini2p it feeds (16.8 vs
-  7.3 µm), so a low-NA bench survey must not be used to reject a field.
+- NA 0.3에서는 점 광원이 반치폭 기준 평면 8–9개에 걸친다. **2026-09-11 데이터에서 그 정도 길이의 줄무늬는 움직임이 아니라 광학이다.**
+- 2026-08-27 / 09-08 줄무늬는 NA 0.5(PSF가 평면 약 3개)에서 198 µm 대부분에 걸쳤다. **이것은 실제 움직임이다.**
+- 이 날짜들의 줄무늬를 눈으로 비교하지 않는다. 같은 움직임도 NA 0.3에서는 2.85배 더 길어 보인다. 구분 방법: 세포의 z별 가로 중심 위치는 PSF 폭과 무관하므로 **중심 위치 흔들림은 움직임을, 축 방향 반치폭은 광학을 잰다.**
+- bench2p 탐색 촬영이 이제 그것을 이어받는 mini2p보다 축 방향으로 더 흐리다(16.8 대 7.3 µm). 그러니 NA가 낮은 bench 탐색만으로 시야를 버리면 안 된다.
 
-## 4. XY pixel size — calibration belongs to the objective, not the rig
+## 4. XY 픽셀 크기 — 보정값은 장비가 아니라 대물렌즈의 속성이다
 
-**`SI.objectiveResolution` does not track the mounted objective.** 39.8402
-appears in every bench2p TIFF from every operator, before and after the
-2026-09-11 swap. Resolve the objective from the manifest's `objective` key and
-look the pixel size up here.
+**`SI.objectiveResolution`은 장착된 대물렌즈를 따라가지 않는다.** 39.8402가 2026-09-11 교체 전후, 모든 실험자의 bench2p TIFF에 들어 있다. 대물렌즈는 manifest의 `objective` 키로 정하고 픽셀 크기는 여기서 찾는다.
 
-| Objective | µm/px | at zoom | field | implied objRes | status |
+| 대물렌즈 | µm/px | zoom | 시야 | 역산 objRes | `status` |
 |---|---|---|---|---|---|
-| **nikon_10x_0.3** | **1.13** | 2.5 | 578.6 µm | **61.81** | **measured** (±3%) |
-| thorlabs_10x_0.5 | 1.13 | 2.5 | 578.6 µm | 61.81 | **assumed** from the 10× above |
-| nikon_16x_0.8 | 0.73 | 2.5 | 372.9 µm | 39.8402 | recorded value probably applies |
-| mini2p_3x_0.45 | 1.61 | 1.0 | 412.3 µm | 24.11 | manufacturer specification |
+| **nikon_10x_0.3** | **1.13** | 2.5 | 578.6 µm | **61.81** | `measured` (±3%) |
+| thorlabs_10x_0.5 | 1.13 | 2.5 | 578.6 µm | 61.81 | `substituted` (위 10× 값을 대신 씀) |
+| nikon_16x_0.8 | 0.73 | 2.5 | 372.9 µm | 39.8402 | `recorded_value_applies` (기록값이 맞을 것으로 봄) |
+| mini2p_3x_0.45 | 1.61 | 1.0 | 412.3 µm | 24.11 | `manufacturer_specification` |
 
-`um_per_px(zoom) = um_per_px × reference_zoom / zoom`. A pixel size is only
-valid at the zoom it was recorded at.
+`um_per_px(zoom) = um_per_px × reference_zoom / zoom`. 픽셀 크기는 기록된 zoom에서만 유효하다.
 
-### bench2p 10× — measured 2026-09-11
+### bench2p 10× — 2026-09-11 측정
 
-**1.13 µm/px at zoom 2.5, a field of roughly 580 µm square.** That is
-**1.55× the recorded value**, so everything rendered from 39.8402 was too small
-by half again.
+**zoom 2.5에서 1.13 µm/px, 시야 약 580 µm 정사각형.** 기록값의 **1.55배**라서, 39.8402로 렌더한 것은 모두 절반만큼 더 작게 나왔다.
 
-| zoom | recorded (wrong) | **corrected** |
+| zoom | 기록값(틀림) | **보정값** |
 |---|---|---|
 | 1 | 932.3 µm / 1.82 µm/px | **1446 µm / 2.83 µm/px** |
 | 1.5 | 621.5 / 1.21 | **964 / 1.88** |
@@ -95,81 +73,55 @@ by half again.
 | 2.5 | 372.9 / 0.73 | **579 / 1.13** |
 | 3.5 | 266.4 / 0.52 | **413 / 0.81** |
 
-Measured by stage translation over 1313.5 µm of pure motor X
-(`fov_size_calibration/2026-09-11_bench2p_nikon-10x-0.3/`). Two decimal places is the precision the
-measurement supports; pair-to-pair scatter was 1.12–1.17.
+모터 X로만 1313.5 µm 옮기며 측정했다(`fov_size_calibration/2026-09-11_bench2p_nikon-10x-0.3/`). 측정이 뒷받침하는 정밀도는 소수 둘째 자리이고, 쌍별 흩어짐은 1.12–1.17이었다.
 
-**Transfer to thorlabs_10x_0.5 is an assumption**, not a measurement: both are
-nominally 10× on the same 200 mm tube lens, so they should give the same field.
-Every jisooj bench2p acquisition up to 2026-09-08 rests on it. A translation
-series on that objective would settle it.
+**thorlabs_10x_0.5로 옮겨 쓰는 것은 측정이 아니라 대체다.** 둘 다 같은 200 mm 튜브 렌즈에 붙은 공칭 10×라 시야가 같아야 한다는 근거다. 2026-09-08까지 jisooj의 모든 bench2p 촬영이 이 값에 기댄다. 그 렌즈로 이동 측정을 한 번 하면 해결된다.
 
-### yoshikih's data needs no correction
+### yoshikih 데이터는 보정이 필요 없다
 
-39.8402 is the constant every bench2p TIFF carries, and yoshikih ran the
-nikon_16x — so it is presumably the calibration that was actually performed, for
-that objective. **Only the 10× data is wrong.**
+39.8402는 모든 bench2p TIFF에 들어 있는 상수이고 yoshikih는 nikon_16x를 썼다. 그러니 실제로 한 보정은 그 렌즈에 대한 것이었을 가능성이 크다. **틀린 것은 10× 데이터뿐이다.**
 
-Unverified, though: the 10× measurement gives a field ratio of 1.55 against
-39.8402 where two nominally 10×/16× objectives on one tube lens predict 1.60.
-Either 39.8402 is itself ~3% off or the magnifications are not exactly nominal;
-this measurement cannot tell which.
+다만 확인되지 않았다. 10× 측정은 39.8402 대비 시야 비율 1.55를 주는데, 한 튜브 렌즈의 공칭 10×/16× 렌즈라면 1.60이어야 한다. 39.8402 자체가 약 3% 틀렸거나 배율이 공칭값과 정확히 같지 않은 것인데, 이 측정으로는 어느 쪽인지 알 수 없다.
 
 ### mini2p
 
-Recorded 75.082 gives 1283.9 µm and 5.02 µm/px — **3.11× too large**.
+기록값 75.082는 1283.9 µm, 5.02 µm/px를 주어 **3.11배 너무 크다.**
 
-Manufacturer specification, fast scanning: **0.17 mm² over 256 × 256 px**, a
-square field **412.3 µm** on a side → **1.61 µm/px**, implied objRes **24.11**.
-The stated *maximum* field of 420 µm gives 1.64 (24.56); the 1.9% difference
-changes nothing. **Specification, not measured on this instrument.**
+제조사 명세(빠른 스캔): **256 × 256 px에 0.17 mm²**, 한 변 **412.3 µm** 정사각형 → **1.61 µm/px**, 역산 objRes **24.11**. 명세의 *최대* 시야 420 µm로는 1.64(24.56)이며 1.9% 차이는 결론을 바꾸지 않는다. **이 장비에서 측정한 값이 아니라 명세값이다.**
 
-Independent support: suite2p paramset 101 uses `diameter = 14` px — a 22.5 µm
-soma at 1.61 µm/px, an implausible 70 µm at the recorded 5.02.
+독립 근거: suite2p 설정 번호 101은 `diameter = 14` px를 쓴다. 1.61 µm/px면 22.5 µm 세포체지만 기록값 5.02면 말이 안 되는 70 µm다.
 
-### Why this matters
+### 왜 중요한가
 
-Uncorrected, bench2p at zoom 2.5 reads 373 µm against mini2p's 1284 µm, which
-**inverts the survey → commit ordering** and makes every cuboid render and
-cross-stage FOV comparison wrong. Corrected, the final bench zoom 3.5 field
-(413 µm) lands on the mini2p field (412 µm), as a committed field should.
+보정하지 않으면 zoom 2.5의 bench2p가 373 µm, mini2p가 1284 µm로 읽혀 **탐색 → 시야 확정 순서가 뒤집히고**, 모든 큐보이드 렌더와 단계 간 FOV 비교가 틀린다. 보정하면 bench 마지막 zoom 3.5 시야(413 µm)가 mini2p 시야(412 µm)와 겹친다. 확정한 시야라면 그래야 한다.
 
-## 5. Stage coordinates are already in every TIFF
+## 5. 스테이지 좌표는 이미 모든 TIFF에 있다
 
-| Field | Meaning |
+| 필드 | 의미 |
 |---|---|
-| `SI.hMotors.axesPosition` | **absolute** motor position [X, Y, Z] |
-| `SI.hMotors.samplePosition` | position relative to the operator's zero |
-| `SI.hMotors.isRelativeZeroSet` | whether a zero was set |
+| `SI.hMotors.axesPosition` | 모터 **절대** 위치 [X, Y, Z] |
+| `SI.hMotors.samplePosition` | 실험자가 잡은 영점 기준 위치 |
+| `SI.hMotors.isRelativeZeroSet` | 영점을 잡았는지 |
 
-Units are micrometres — the operator verified 1300 motor units = 1.3 mm against
-a 1.3 mm prism on 2026-09-11.
+단위는 µm다. 2026-09-11에 실험자가 1.3 mm 프리즘으로 모터 1300 단위 = 1.3 mm를 확인했다.
 
-Analyses here have historically used the relative Z. **Record `axesPosition` in
-run provenance**, otherwise a zeroed session cannot be placed in absolute stage
-coordinates afterwards. On 2026-09-11,
-`axesPosition_X + samplePosition_X = 24193.98` across the calibration series,
-which recovers the absolute location of that session's zero.
+여기 분석은 지금까지 상대 Z를 써 왔다. **실행 출처 기록에 `axesPosition`을 남긴다.** 그러지 않으면 영점을 잡은 촬영을 나중에 절대 스테이지 좌표에 놓을 수 없다. 2026-09-11 보정 촬영 묶음에서 `axesPosition_X + samplePosition_X = 24193.98`로 일정했고, 이것으로 그날 영점의 절대 위치를 되찾을 수 있다.
 
 ## 6. mini2p 깊이는 모터가 아니라 µTlens가 정한다 — 2026-09-17
 
-**µTlens는 mini2p에만 있다**(운영자 확인 2026-09-21). bench2p 헤더는 `SI.hFastZ.hasFastZ` False,
-`numFastZActuators` 0이고 `SI.hFastZ.position` 0은 의미 없는 기본값이다. bench2p 명세서에는 `utlens_z`를 적지 않는다.
+**µTlens는 mini2p에만 있다**(실험자 확인 2026-09-21). bench2p 헤더는 `SI.hFastZ.hasFastZ` False, `numFastZActuators` 0이고 `SI.hFastZ.position` 0은 의미 없는 기본값이다. bench2p manifest에는 `utlens_z`를 적지 않는다.
 
-mini2p는 **µTlens**(작은 렌즈 4개를 전기로 구동하는 렌즈군)로 초점을 맞춘다. 그래서 베이스플레이트를
-시멘트로 고정한 뒤에도 촬영 평면을 Z로 옮길 수 있다. XY는 고정되고 Z는 고정되지 않는다.
+mini2p는 **µTlens**(작은 렌즈 4개를 전기로 구동하는 렌즈군)로 초점을 맞춘다. 그래서 베이스플레이트를 시멘트로 고정한 뒤에도 촬영 평면을 Z로 옮길 수 있다. XY는 고정되고 Z는 고정되지 않는다.
 
-ScanImage는 µTlens를 하나뿐인 FastZ actuator로 구동하므로, 촬영 깊이는 TIFF 헤더에 있다.
+ScanImage는 µTlens를 하나뿐인 FastZ 구동기로 움직이므로, 촬영 깊이는 TIFF 헤더에 있다.
 
-| Field | 의미 |
+| 필드 | 의미 |
 |---|---|
 | `SI.hFastZ.position` | 이 촬영의 µTlens 설정값 (= `SI.hStackManager.zsRelative`) |
-| `SI.hStackManager.zs`, `zsAllActuators` | µTlens 값에 motor sample z를 더한 값. motor가 0이면 µTlens 값과 같다 |
-| `SI.hStackManager.stackActuator` | `motor`로 나오지만 쓰지 않는 slow-stack 설정이다(`hStackManager.enable = False`) |
+| `SI.hStackManager.zs`, `zsAllActuators` | µTlens 값에 모터 sample z를 더한 값. 모터가 0이면 µTlens 값과 같다 |
+| `SI.hStackManager.stackActuator` | `motor`로 나오지만 쓰지 않는 느린 스택 설정이다(`hStackManager.enable = False`) |
 
-**방향: 음수가 클수록 얕고, 0에 가까울수록 깊다.** 예를 들어 -140은 -20보다 얕은 면이다.
-운영자 확인(jisooj, 2026-09-18). 2026-09-17에는 반대로 가정한 적이 있으니, 그 전 기록의
-"깊다·얕다" 표현은 이 방향으로 다시 읽는다.
+**방향: 음수가 클수록 얕고, 0에 가까울수록 깊다.** 예를 들어 -140은 -20보다 얕은 면이다. 실험자 확인(jisooj, 2026-09-18). 2026-09-17에는 반대로 가정한 적이 있으니, 그 전 기록의 "깊다·얕다" 표현은 이 방향으로 다시 읽는다.
 
 mini2p2 모터 상태는 날마다 다르다. 헤더로 확인하고 가정하지 않는다.
 
@@ -179,23 +131,8 @@ mini2p2 모터 상태는 날마다 다르다. 헤더로 확인하고 가정하�
 | ROS-2338 2026-09-18 ZHZ8 | `False` | -10.0 | -70 | -80.0 |
 | ROS-2338 2026-09-18 ZO23 | `False` | -10.0 | -110 | -120.0 |
 
-모터가 오류이면 모터 값은 위치 정보를 담지 않는다(§5 적용 불가). 모터가 동작하면 `zs`에 motor z가 더해진다.
-`utlens_z`에는 µTlens 값(`hFastZ.position`)만 적는다. 실제 평면에 motor z가 얼마나 기여하는지는
-확인하지 않았다(열린 질문).
+모터가 오류이면 모터 값은 위치 정보를 담지 않는다(5절 적용 불가). 모터가 동작하면 `zs`에 모터 z가 더해진다. `utlens_z`에는 µTlens 값(`hFastZ.position`)만 적는다. 실제 평면에 모터 z가 얼마나 기여하는지는 확인하지 않았다(열린 질문).
 
-운영자 경험칙(jisooj, 2026-09-18): 세포는 대개 **프리즘 표면에서 100–150 µm 사이**에서 잘 보인다.
-깊을수록 활성 세포가 많지만 빛이 닿기 어려워 FOV(창)가 깨끗해야 한다. 이 범위가 µTlens 값 몇에
-해당하는지는 아직 모른다(아래 보정 없음).
+실험자 경험칙(jisooj, 2026-09-18): 세포는 대개 **프리즘 표면에서 100–150 µm 사이**에서 잘 보인다. 깊을수록 활성 세포가 많지만 빛이 닿기 어려워 FOV(창)가 깨끗해야 한다. 이 범위가 µTlens 값 몇에 해당하는지는 아직 모른다(보정 없음).
 
-FastZ 값은 ScanImage의 명령값이지 보정된 조직 깊이(µm)가 아니다. µTlens 보정은 측정한 적이 없다.
-상대적이고 재현 가능한 설정으로 쓴다. 같은 값이면 같은 평면이다. 촬영마다 기록하며, 2026-09-17부터
-collection manifest에 `utlens_z`로 적는다. 사실 출처: 운영자 보고(jisooj, 2026-09-17·18), 필드 값은
-ROS-2335 2026-09-17과 ROS-2338 2026-09-18 헤더에서 읽음.
-
-## Operator confirmation — 2026-09-15
-
-jisooj confirmed that both yoshikih and aeltona use Nikon 16× 0.8 NA.
-ROS-2350 / 2026-09-11 / scan9G25U4GJ was also explicitly confirmed.
-This is an operator-reported objective identity, not a new pixel-size or PSF
-measurement. Preserve historical run manifests; record this confirmation in
-new runs. Do not infer the date of past objective changes from this statement.
+FastZ 값은 ScanImage의 명령값이지 보정된 조직 깊이(µm)가 아니다. µTlens 보정은 측정한 적이 없다. 상대적이고 재현 가능한 설정으로 쓴다. 같은 값이면 같은 평면이다. 촬영마다 기록하며, 2026-09-17부터 collection manifest에 `utlens_z`로 적는다. 출처: 실험자 보고(jisooj, 2026-09-17·18), 필드 값은 ROS-2335 2026-09-17과 ROS-2338 2026-09-18 헤더에서 읽음.

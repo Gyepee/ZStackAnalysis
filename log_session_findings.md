@@ -1,127 +1,84 @@
 # 기록: 세션별 확인 결과
 
-One line per session: the single thing worth remembering about it.
+촬영 하나에 한 줄, 그 촬영에서 기억할 만한 한 가지를 적는다.
 
-**"Usable depth"** is the span over which frame-to-frame correlation exceeds
-0.2 — the depth over which individual raw frames still carry reproducible
-structure. Below that threshold no registration and no reconstruction means
-anything, so it is the honest measure of how much of a stack is real. The full
-table was produced by `audit_pre_calibration_runs.py` (deleted with the legacy runs on 2026-09-12); these numbers
-are from 2026-09-11.
+**"쓸 수 있는 깊이"**는 프레임 간 상관이 0.2를 넘는 깊이 범위다. 개별 원시 프레임이 아직 재현 가능한 구조를 담는 깊이이며, 이 기준 아래에서는 어떤 정합이나 재구성도 의미가 없다. 그래서 스택의 얼마만큼이 진짜인지를 정직하게 재는 값이다. 전체 표는 `audit_pre_calibration_runs.py`(2026-09-12 과거 실행과 함께 삭제)로 만들었고, 숫자는 2026-09-11 기준이다.
 
-Objective per date is in [facts_rig.md](facts_rig.md). Because axial
-resolution goes as 1/NA², **sessions with different objectives cannot be
-compared by eye** — see the NA column.
+날짜별 대물렌즈는 [facts_rig.md](facts_rig.md)에 있다. 축 방향 해상도가 1/NA²로 변하므로 **대물렌즈가 다른 촬영은 눈으로 비교할 수 없다.** NA 열을 본다.
 
-## Z stacks
+## Z-stack
 
-| Date | Animal | Scan | Objective (NA) | Span | Usable | Peak corr | The one thing |
+| 날짜 | 동물 | Scan | 대물렌즈(NA) | 범위 | 쓸 수 있는 깊이 | 최고 상관 | 기억할 한 가지 |
 |---|---|---|---|---|---|---|---|
-| 2026-06-21 | yoshikih ref | 9G0SX857 | nikon_16x (0.8) | 162 µm | **164 µm (82/82)** | 0.672 | **The benchmark.** Every plane usable, brightest data in the project (median intensity 844). |
-| 2026-08-27 | ROS-2338 | 9G1WRZL6 | thorlabs_10x (0.5) | 99 µm | 57 µm | 0.705 | Good stack; the axial streaking seen here is **real motion**, far beyond what a 5.9 µm PSF explains. |
-| 2026-08-27 | ROS-2338 | 9G1WRV2H | thorlabs_10x (0.5) | 99 µm | 36 µm | 0.644 | Median correlation collapses to 0.073 and intensity to 42 — the paired stack is much worse; z-planes 0–52 carry a settling transient. |
-| 2026-08-27 | ROS-2335 | 9G1WRJ8Y | thorlabs_10x (0.5) | 50 µm | 49 µm | 0.356 | Short stack, almost fully usable. |
-| 2026-08-27 | ROS-2335 | 9G1WRM40 | thorlabs_10x (0.5) | 50 µm | 2 µm | 0.217 | The complementary half of the pair, and essentially unusable. |
-| 2026-09-01 | ROS-2338 | 9G1ZQQ9J | thorlabs_10x (0.5) | 198 µm | **134 µm** | 0.609 | **Best of jisooj's own stacks.** Two-thirds of a 198 µm bracket usable. |
-| 2026-09-01 | ROS-2338 | 9G1ZQXUT | thorlabs_10x (0.5) | 198 µm | 88 µm | 0.339 | Solid mid-depth coverage. |
-| 2026-09-01 | ROS-2338 | 9G1ZR53G | thorlabs_10x (0.5) | 198 µm | 74 µm | 0.478 | Usable band sits deep (61–135 µm), not at the surface. |
-| 2026-09-01 | ROS-2338 | 9G1ZQTYA | thorlabs_10x (0.5) | 198 µm | 66 µm | 0.278 | Bright (intensity 501) but correlation already middling. |
-| 2026-09-08 | ROS-2335 | 9G23WZPO | thorlabs_10x (0.5) | 198 µm | 34 µm | 0.277 | **The collapse date.** Same objective as 09-01, a quarter of the usable depth. |
-| 2026-09-08 | ROS-2335 | 9G23WWL9 | thorlabs_10x (0.5) | 198 µm | 28 µm | 0.316 | Same field one zoom step wider; same collapse. |
-| 2026-09-08 | ROS-2338 | 9G23WFYJ | thorlabs_10x (0.5) | 198 µm | 6 µm | 0.357 | Three usable planes out of a hundred. |
-| 2026-09-08 | ROS-2338 | 9G23WITP | thorlabs_10x (0.5) | 198 µm | **none** | 0.086 | No plane above threshold anywhere. |
-| 2026-09-08 | ROS-2338 | 9G23WO79 | thorlabs_10x (0.5) | 98 µm | **none** | 0.090 | Same. |
-| 2026-09-08 | ROS-2335 | 9G23X3A9 | thorlabs_10x (0.5) | 98 µm | **none** | 0.131 | Same, despite the highest intensity of the day (413) — brightness without reproducibility. |
-| 2026-09-10 | ROS-2335 | 9G256D3C | mini2p_3x (0.45) | 148 µm | 12 µm | 0.209 | First mini2p QC stack; barely above threshold, and its per-plane mean is visibly jagged. |
-| 2026-09-10 | ROS-2335 | 9G255IFY | mini2p_3x (0.45) | 98 µm | **none** | 0.186 | Nothing above threshold. |
-| **2026-09-11** | ROS-2338 | 9G25Q5Z6 | nikon_10x (**0.3**) | 198 µm | 26 µm | 0.525 | **The only usable stack of the day.** Signal confined to z 0–24 µm; the other 174 µm is noise. |
-| 2026-09-11 | ROS-2338 | 9G25QH4A | nikon_10x (0.3) | 198 µm | 2 µm | 0.254 | One plane. Median intensity is **negative** — below the PMT offset. |
-| 2026-09-11 | ROS-2338 | 9G25QK31 | nikon_10x (0.3) | 198 µm | **none** | 0.120 | Brightest of the day (272) but nothing reproducible. Method C makes it *look* full of structure; method A correctly shows it near-empty. |
-| 2026-09-11 | ROS-2338 | 9G25QO0I | nikon_10x (0.3) | 198 µm | **none** | 0.091 | 90 frames per slice instead of 60 bought nothing. |
-| 2026-09-11 | ROS-2338 | 9G25Q8VL | nikon_10x (0.3) | 198 µm | **none** | 0.063 | Zoom 1 (1446 µm field); worst correlation in the project. |
-| 2026-09-11 | ROS-2338 | 9G25VDIC | mini2p_3x (0.45) | 49 µm | **none** | 0.142 | mini2p QC stack, same day: nothing above threshold either. |
-| **2026-09-11** | aeltona ROS-2349 | 9G25RM8Y 920 ch3 | nikon_16x (0.8) | 200 µm | **202 µm (101/101)** | 0.827 | **Same rig, same day, every plane usable.** Correlation falls only 0.75 → 0.49 across 200 µm — normal scattering, not a cliff. |
-| 2026-09-11 | aeltona ROS-2349 | 9G25RM8Y 1050 ch4 | nikon_16x (0.8) | 200 µm | 102 µm | 0.238 | The independent red-shifted label; dimmer but genuinely present over half the depth. |
-| 2026-09-11 | aeltona ROS-2349 | 9G25RM8Y 1050 ch3 | nikon_16x (0.8) | 200 µm | none | 0.076 | Bleed only. Exists as the alignment bridge between the two acquisitions. |
-| **2026-09-11** | aeltona ROS-2350 | 9G25U4GJ 920 ch3 | nikon_16x (0.8)\* | 200 µm | **202 µm (101/101)** | 0.878 | Green label; 0.87 → 0.60 over 200 µm. \*Objective assumed from ROS-2349 (same operator, rig, user file, day) — unconfirmed. |
-| 2026-09-11 | aeltona ROS-2350 | 9G25U4GJ 1050 ch4 | nikon_16x (0.8)\* | 200 µm | **202 µm (101/101)** | 0.566 | **Red label far stronger than ROS-2349's** (0.238, 51 planes), rising with depth 0.25 → 0.39. Appears as cell-sized puncta. **26 % of its high-passed amplitude is green-shaped structure, 54× what emission bleed predicts** (ROS-2349: aligned r ≈ 0); co-localisation or another cause, not bleed-through. |
-| 2026-09-11 | aeltona ROS-2350 | 9G25U4GJ 1050 ch3 | nikon_16x (0.8)\* | 200 µm | none | 0.167 | Alignment bridge. Stack shifted **z −2.7, y +1.2 px (−5.4, +1.5 µm)** against the 920 nm stack 6.6 min earlier at an identical motor position — axial tissue drift. |
-| 2026-09-11 | aeltona ROS-2350 | 9G25U4GJ 920 ch4 | nikon_16x (0.8)\* | 200 µm | 128 µm | 0.350 | Bleed of ch3 (slope 0.010, high-passed r 0.47 → 0.29). |
+| 2026-06-21 | yoshikih 기준 | 9G0SX857 | nikon_16x (0.8) | 162 µm | **164 µm (82/82)** | 0.672 | **기준점.** 모든 평면 사용 가능, 프로젝트에서 가장 밝은 데이터(중앙 밝기 844). |
+| 2026-08-27 | ROS-2338 | 9G1WRZL6 | thorlabs_10x (0.5) | 99 µm | 57 µm | 0.705 | 좋은 스택. 여기 보이는 축 방향 줄무늬는 5.9 µm PSF로 설명되는 범위를 훨씬 넘는 **실제 움직임**이다. |
+| 2026-08-27 | ROS-2338 | 9G1WRV2H | thorlabs_10x (0.5) | 99 µm | 36 µm | 0.644 | 중앙 상관이 0.073, 밝기가 42로 떨어진다. 짝 스택보다 훨씬 나쁘고 z 평면 0–52에 안정화 과도 구간이 있다. |
+| 2026-08-27 | ROS-2335 | 9G1WRJ8Y | thorlabs_10x (0.5) | 50 µm | 49 µm | 0.356 | 짧은 스택, 거의 전부 사용 가능. |
+| 2026-08-27 | ROS-2335 | 9G1WRM40 | thorlabs_10x (0.5) | 50 µm | 2 µm | 0.217 | 짝의 나머지 절반이며 사실상 쓸 수 없다. |
+| 2026-09-01 | ROS-2338 | 9G1ZQQ9J | thorlabs_10x (0.5) | 198 µm | **134 µm** | 0.609 | **jisooj 자체 스택 중 최고.** 198 µm 범위의 3분의 2 사용 가능. |
+| 2026-09-01 | ROS-2338 | 9G1ZQXUT | thorlabs_10x (0.5) | 198 µm | 88 µm | 0.339 | 중간 깊이를 탄탄히 덮는다. |
+| 2026-09-01 | ROS-2338 | 9G1ZR53G | thorlabs_10x (0.5) | 198 µm | 74 µm | 0.478 | 사용 가능 구간이 표면이 아니라 깊은 곳(61–135 µm)에 있다. |
+| 2026-09-01 | ROS-2338 | 9G1ZQTYA | thorlabs_10x (0.5) | 198 µm | 66 µm | 0.278 | 밝지만(501) 상관은 이미 중간 정도. |
+| 2026-09-08 | ROS-2335 | 9G23WZPO | thorlabs_10x (0.5) | 198 µm | 34 µm | 0.277 | **붕괴가 시작된 날.** 09-01과 같은 대물렌즈인데 쓸 수 있는 깊이가 4분의 1. |
+| 2026-09-08 | ROS-2335 | 9G23WWL9 | thorlabs_10x (0.5) | 198 µm | 28 µm | 0.316 | 같은 시야를 zoom 한 단계 넓게. 같은 붕괴. |
+| 2026-09-08 | ROS-2338 | 9G23WFYJ | thorlabs_10x (0.5) | 198 µm | 6 µm | 0.357 | 평면 100개 중 3개만 사용 가능. |
+| 2026-09-08 | ROS-2338 | 9G23WITP | thorlabs_10x (0.5) | 198 µm | **없음** | 0.086 | 기준을 넘는 평면이 하나도 없다. |
+| 2026-09-08 | ROS-2338 | 9G23WO79 | thorlabs_10x (0.5) | 98 µm | **없음** | 0.090 | 같음. |
+| 2026-09-08 | ROS-2335 | 9G23X3A9 | thorlabs_10x (0.5) | 98 µm | **없음** | 0.131 | 그날 가장 밝았는데도(413) 같음. 재현성 없는 밝기. |
+| 2026-09-10 | ROS-2335 | 9G256D3C | mini2p_3x (0.45) | 148 µm | 12 µm | 0.209 | 첫 mini2p QC 스택. 겨우 기준을 넘고 평면별 평균이 눈에 띄게 들쭉날쭉하다. |
+| 2026-09-10 | ROS-2335 | 9G255IFY | mini2p_3x (0.45) | 98 µm | **없음** | 0.186 | 기준을 넘는 것이 없다. |
+| **2026-09-11** | ROS-2338 | 9G25Q5Z6 | nikon_10x (**0.3**) | 198 µm | 26 µm | 0.525 | **그날 유일하게 쓸 수 있는 스택.** 신호는 z 0–24 µm에만 있고 나머지 174 µm는 잡음이다. |
+| 2026-09-11 | ROS-2338 | 9G25QH4A | nikon_10x (0.3) | 198 µm | 2 µm | 0.254 | 평면 하나. 중앙 밝기가 **음수**로 PMT 오프셋보다 낮다. |
+| 2026-09-11 | ROS-2338 | 9G25QK31 | nikon_10x (0.3) | 198 µm | **없음** | 0.120 | 그날 가장 밝지만(272) 재현되는 것이 없다. 방법 C로는 구조가 가득해 *보이지만* 방법 A는 거의 비어 있다고 바르게 보여 준다. |
+| 2026-09-11 | ROS-2338 | 9G25QO0I | nikon_10x (0.3) | 198 µm | **없음** | 0.091 | 평면당 프레임을 60개에서 90개로 늘려도 얻은 것이 없다. |
+| 2026-09-11 | ROS-2338 | 9G25Q8VL | nikon_10x (0.3) | 198 µm | **없음** | 0.063 | zoom 1(시야 1446 µm). 프로젝트에서 상관이 가장 낮다. |
+| 2026-09-11 | ROS-2338 | 9G25VDIC | mini2p_3x (0.45) | 49 µm | **없음** | 0.142 | 같은 날 mini2p QC 스택도 기준을 넘는 것이 없다. |
+| **2026-09-11** | aeltona ROS-2349 | 9G25RM8Y 920 ch3 | nikon_16x (0.8) | 200 µm | **202 µm (101/101)** | 0.827 | **같은 장비, 같은 날, 모든 평면 사용 가능.** 200 µm에 걸쳐 상관이 0.75 → 0.49로만 떨어진다. 절벽이 아니라 정상적인 산란이다. |
+| 2026-09-11 | aeltona ROS-2349 | 9G25RM8Y 1050 ch4 | nikon_16x (0.8) | 200 µm | 102 µm | 0.238 | 독립적인 적색 표지. 더 어둡지만 깊이의 절반에 걸쳐 실제로 있다. |
+| 2026-09-11 | aeltona ROS-2349 | 9G25RM8Y 1050 ch3 | nikon_16x (0.8) | 200 µm | 없음 | 0.076 | 번짐(bleed)만 있다. 두 촬영을 정렬하는 다리로만 쓴다. |
+| **2026-09-11** | aeltona ROS-2350 | 9G25U4GJ 920 ch3 | nikon_16x (0.8)\* | 200 µm | **202 µm (101/101)** | 0.878 | 녹색 표지. 200 µm에 걸쳐 0.87 → 0.60. \*대물렌즈는 ROS-2349(같은 실험자·장비·사용자 파일·날짜)에서 추정했다가 2026-09-15에 확인됨. |
+| 2026-09-11 | aeltona ROS-2350 | 9G25U4GJ 1050 ch4 | nikon_16x (0.8)\* | 200 µm | **202 µm (101/101)** | 0.566 | **적색 표지가 ROS-2349(0.238, 51평면)보다 훨씬 강하고**, 깊어질수록 0.25 → 0.39로 오른다. 세포 크기 점으로 보인다. **고역 통과 진폭의 26%가 녹색 모양 구조로, 방출 번짐이 예측하는 값의 54배**다(ROS-2349: 정렬 후 r ≈ 0). 번짐이 아니라 공존(co-localisation)이거나 다른 원인이다. |
+| 2026-09-11 | aeltona ROS-2350 | 9G25U4GJ 1050 ch3 | nikon_16x (0.8)\* | 200 µm | 없음 | 0.167 | 정렬용 다리. 6.6분 전 같은 모터 위치의 920 nm 스택보다 **z −2.7, y +1.2 px(−5.4, +1.5 µm)** 이동. 축 방향 조직 흐름. |
+| 2026-09-11 | aeltona ROS-2350 | 9G25U4GJ 920 ch4 | nikon_16x (0.8)\* | 200 µm | 128 µm | 0.350 | ch3의 번짐(기울기 0.010, 고역 통과 r 0.47 → 0.29). |
 
-## Plain recordings (fov_qc)
+## 단일 평면 촬영 (fov_qc)
 
-| Date | Scan | The one thing |
+| 날짜 | Scan | 기억할 한 가지 |
 |---|---|---|
-| 2026-09-10 | 9G2575QR | mini2p, 3500 frames. First fov_qc projection set; its figure was drawn at the wrong 5.02 µm/px scale. |
-| 2026-09-11 | 9G25VJCZ | Stable: brightness drift only −8.9% over 98 s. Cleanest of the day. |
-| 2026-09-11 | 9G25VAX6 | Short (350 frames, 9.8 s), +64.6% brightness drift. |
-| 2026-09-11 | 9G25VME0 | +57.8% brightness drift over 98 s. |
-| 2026-09-11 | **9G25W24S** | **+158.7% brightness drift** — frame mean 2.5× over 98 s. suite2p nonetheless registers it almost perfectly (rigid SD 0.4/0.3 px, no bad frames) and finds **165 ROIs, 10 accepted**. Motion is not this dataset's problem. |
-| 2025-11-13 | 9FX60TU5 | bench2p, ROS-2172. **The before picture**: frame correlation 0.423 and mean intensity 386 against today's mini2p 0.158 and 54. No manifest; the ScanImage user file is another operator's, so the objective is unknown. |
+| 2026-09-10 | 9G2575QR | mini2p, 3500 프레임. 첫 fov_qc 투영 묶음. 그림은 잘못된 5.02 µm/px 축척으로 그렸다. |
+| 2026-09-11 | 9G25VJCZ | 안정적. 98초 동안 밝기 변화 −8.9%뿐. 그날 가장 깨끗하다. |
+| 2026-09-11 | 9G25VAX6 | 짧다(350 프레임, 9.8초). 밝기 변화 +64.6%. |
+| 2026-09-11 | 9G25VME0 | 98초 동안 밝기 변화 +57.8%. |
+| 2026-09-11 | **9G25W24S** | **밝기 변화 +158.7%** — 98초 동안 프레임 평균이 2.5배. 그런데도 suite2p는 거의 완벽히 정합하고(강체 SD 0.4/0.3 px, 나쁜 프레임 없음) **ROI 165개 중 10개 채택**. 이 데이터의 문제는 움직임이 아니다. |
+| 2025-11-13 | 9FX60TU5 | bench2p, ROS-2172. **예전 모습**: 프레임 상관 0.423, 평균 밝기 386. 지금 mini2p는 0.158, 54. manifest 없음. ScanImage 사용자 파일이 다른 실험자 것이라 대물렌즈를 모른다. |
 
-## What the sessions say together
+## 촬영들을 함께 보면
 
-Conclusions drawn from these tables live in [rules_zstack.md](rules_zstack.md) (judge by
-correlation, motion is not limiting) and [questions_open.md](questions_open.md)
-(why the September decline happened).
+이 표에서 끌어낸 결론은 [rules_zstack.md](rules_zstack.md)(상관으로 판단, 움직임은 한계 요인이 아님)와 [questions_open.md](questions_open.md)(9월 깊이 감소 이유)에 있다.
 
-- 2026-09-15: ROS-2350 / 2026-09-11 / scan9G25U4GJ: jisooj confirmed Nikon 16× (nikon_16x_0.8); updated local session declaration, historical manifests preserved.
-- 2026-09-17: ROS-2335: jisooj reports that 2026-08-27 and 2026-09-10 were probably normal during acquisition, while the other Z-stack dates had imaging issues. This is a provisional operator report, separate from measured frame-correlation QC; selected both dates for median-baseline A/C rerendering.
+- 2026-09-15: ROS-2350 / 2026-09-11 / scan9G25U4GJ — jisooj가 Nikon 16×(nikon_16x_0.8)를 확인. 로컬 촬영 선언을 갱신했고 과거 manifest는 보존.
+- 2026-09-17: ROS-2335 — jisooj 보고: 2026-08-27과 2026-09-10 촬영은 당시 정상이었을 가능성이 크고, 다른 Z-stack 날짜는 촬영 문제가 있었다. 측정한 프레임 상관 QC와 별개인 잠정 보고다. 두 날짜를 중앙값 기준 A/C 재렌더 대상으로 골랐다.
 
-## ROS-2335 median-baseline rerender — 2026-09-17
+## ROS-2335 중앙값 기준 재렌더 — 2026-09-17
 
-Inputs: `/datajoint-data/data/jisooj/QC/JJ_ROS-2335_<date>_<scan>_<sess>/`;
-session suffix equals scan suffix for all four inputs. Saved channel is 3 on
-bench2p and 2 on mini2p. Manifests and TIFF headers were checked; raw inputs
-were not changed. Pipeline: `median_all_frames_v1 + cumulative cross-plane XY
-registration`, followed by `render_cuboids_AC_v1`; exploratory, all frames
-retained. Exact code snapshots, resolved settings and source identities are
-in the corresponding volume/render provenance. Output roots are
-`results/build_volumes/ROS-2335_<date>_<rig>/` and
-`results/render_cuboids/ROS-2335_<date>_<rig>/`.
+입력: `/datajoint-data/data/jisooj/QC/JJ_ROS-2335_<date>_<scan>_<sess>/`. 네 입력 모두 session 접미사가 scan 접미사와 같다. 저장 채널은 bench2p 3, mini2p 2다. manifest와 TIFF 헤더를 확인했고 원시 입력은 바꾸지 않았다. 파이프라인: `median_all_frames_v1 + cumulative cross-plane XY registration` 다음 `render_cuboids_AC_v1`. 탐색용이며 모든 프레임을 남겼다. 정확한 코드 사본, 해석된 설정, 원본 신원은 해당 볼륨·렌더 출처 기록에 있다. 출력 폴더는 `results/build_volumes/ROS-2335_<date>_<rig>/`와 `results/render_cuboids/ROS-2335_<date>_<rig>/`다.
 
-| Date / scan | Frames/plane | Planes | Z step | Plane-center Z span | Acquisition time lower bound¹ | Planes with mean frame–median corr > 0.2 | Drift p95 / flag² |
+| 날짜 / scan | 평면당 프레임 | 평면 수 | Z 간격 | 평면 중심 Z 범위 | 촬영 시간 하한¹ | 프레임–중앙값 상관 평균 > 0.2인 평면 | 흔들림 p95 / 판정² |
 |---|---:|---:|---:|---:|---:|---:|---|
-| 2026-08-27 / scan9G1WRJ8Y | 100 | 51 | 1 µm | 50 µm | 2.84 min | 49/51 | 1.772 px / pass |
-| 2026-08-27 / scan9G1WRM40 | 100 | 51 | 1 µm | 50 µm | 2.84 min | 2/51 | 2.543 px / pass |
-| 2026-09-10 / scan9G255IFY | 350 | 50 | 2 µm | 98 µm | 8.17 min | 0/50 | 2.799 px / pass |
-| 2026-09-10 / scan9G256D3C | 350 | 100 | 1.5 µm | 148.5 µm | 16.35 min | 7/100 | 3.282 px / needs_review |
+| 2026-08-27 / scan9G1WRJ8Y | 100 | 51 | 1 µm | 50 µm | 2.84분 | 49/51 | 1.772 px / pass |
+| 2026-08-27 / scan9G1WRM40 | 100 | 51 | 1 µm | 50 µm | 2.84분 | 2/51 | 2.543 px / pass |
+| 2026-09-10 / scan9G255IFY | 350 | 50 | 2 µm | 98 µm | 8.17분 | 0/50 | 2.799 px / pass |
+| 2026-09-10 / scan9G256D3C | 350 | 100 | 1.5 µm | 148.5 µm | 16.35분 | 7/100 | 3.282 px / needs_review |
 
-¹ `frames_per_slice × n_slices / header_frame_rate`; excludes stage/return
-overhead, not measured elapsed acquisition time. Plane time is approximately
-3.34 s on bench2p and 9.81 s on mini2p. Rendering uses voxel extent `N × step`,
-while first-to-last plane centers span `(N−1) × step`; the one-step difference
-is intentional. Usable-band endpoints may enclose failing planes.
+¹ `frames_per_slice × n_slices / header_frame_rate`. 스테이지 이동·복귀 시간은 빠져 있어 실제 경과 시간이 아니다. 평면당 시간은 bench2p 약 3.34초, mini2p 약 9.81초. 렌더는 복셀 범위 `N × step`을 쓰고 첫–끝 평면 중심 범위는 `(N−1) × step`이다. 한 간격 차이는 의도한 것이다. 사용 가능 구간의 양 끝 사이에 기준 미달 평면이 끼어 있을 수 있다.
 
-² The volume `overall` flag tests early-to-late shift p95 against 3 px only.
-It does not certify reproducible structure or analysis eligibility; shift
-estimates themselves can be unreliable in decorrelated planes.
+² 볼륨의 `overall` 판정은 앞–뒤 이동량 p95를 3 px와만 비교한다. 재현 가능한 구조나 분석 적격을 보증하지 않으며, 상관이 낮은 평면에서는 이동량 추정 자체가 믿을 수 없다.
 
-Acquisition improvements to evaluate, not adopted settings:
+검토할 촬영 개선안(채택한 설정 아님):
 
-- Compare 100-frame and 350-frame medians within the same mini2p stack,
-  controlling temporal coverage, with frame–median correlation and drift.
-  More frames can reduce random noise but lengthen exposure to motion or
-  intensity changes. These cross-date runs cannot isolate a frame-count effect.
-- Match physical depth coverage when comparing step sizes: changing either
-  plane count or step changes coverage, runtime and the structures included.
-  Interpolation for rendering does not recover unsampled detail. Current
-  steps sample the rig's approximate axial FWHM several times (bench2p 5.9 µm;
-  mini2p 7.3 µm), so a finer step is not by itself better optical resolution.
-- Keep A/C together: C uses target optical depth divided by the stack's
-  voxel Z extent and a final contrast stretch. Its physical opacity avoids
-  a fixed per-plane opacity, but different total depths still change the
-  display of a shared structure. A is a maximum projection and also depends
-  on the sampled volume; neither render alone isolates acquisition quality.
-- Current QC is frame-to-median with the same frames contributing to the
-  median. Changing frame count can alter this reference dependence. A future
-  controlled frame-count comparison should include an independent reference.
+- 같은 mini2p 스택 안에서 100프레임과 350프레임 중앙값을 시간 범위를 맞춰 비교하고, 프레임–중앙값 상관과 흔들림을 본다. 프레임이 많으면 무작위 잡음은 줄지만 움직임·밝기 변화에 노출되는 시간이 길어진다. 날짜가 다른 이번 실행으로는 프레임 수 효과를 분리할 수 없다.
+- Z 간격을 비교할 때는 물리적 깊이 범위를 맞춘다. 평면 수나 간격을 바꾸면 범위·시간·포함되는 구조가 모두 바뀐다. 렌더용 보간은 찍지 않은 세부를 되살리지 못한다. 지금 간격은 장비의 축 방향 반치폭(bench2p 5.9 µm, mini2p 7.3 µm)을 여러 번 표본하므로, 간격을 더 줄인다고 광학 해상도가 좋아지지는 않는다.
+- A/C는 함께 본다. C는 목표 광학 깊이를 스택의 복셀 Z 범위로 나누고 마지막에 대비를 늘린다. 물리적 불투명도라 평면별 고정 불투명도를 피하지만, 전체 깊이가 다르면 같은 구조도 다르게 보인다. A는 최대 투영이라 역시 표본한 볼륨에 따라 달라진다. 어느 렌더 하나만으로는 촬영 품질을 분리할 수 없다.
+- 현재 QC는 프레임–중앙값 상관이고 같은 프레임이 중앙값에도 들어간다. 프레임 수를 바꾸면 이 기준 의존성도 바뀐다. 앞으로 통제된 프레임 수 비교에는 독립된 기준을 넣는다.
 
-Access improvements: README now links results by animal/date and explains the
-historical deletion. Renderer records acquisition parameters, exact code and
-input identities, uses a stack-specific caveat, and refuses nonempty outputs.
-The initial browser listing differed from subsequent actual directory names;
-a repeated date-specific query agreed with the selected inputs. Cause was not
-established; do not treat the initial listing as a stable catalog. Network TIFF
-page enumeration produced read waits; a provenance-preserving local read cache
-is a future performance option, not implemented by this run.
+접근성 개선: README가 동물·날짜별 결과 링크와 과거 삭제 이유를 설명한다. 렌더러는 촬영 변수, 정확한 코드, 입력 신원을 기록하고, 스택별 주의 문구를 쓰며, 비어 있지 않은 출력 폴더에는 쓰지 않는다. 처음 데이터 브라우저 목록이 실제 폴더 이름과 달랐는데, 날짜를 지정해 다시 조회하니 선택한 입력과 일치했다. 원인은 밝히지 못했으므로 첫 목록을 안정된 목록으로 믿지 않는다. 네트워크 TIFF 페이지를 셀 때 읽기 대기가 생겼다. 출처를 보존하는 로컬 읽기 캐시는 앞으로의 성능 개선안이며 이번에 구현하지 않았다.

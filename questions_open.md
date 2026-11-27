@@ -1,41 +1,22 @@
 # 질문: 열린 항목
 
-Status: last checked 2026-09-14 against the rules, the evidence folder and the
-QC root. Re-check before relying on an item; move it into
-[rules_zstack.md](rules_zstack.md) when the user settles it.
+상태: 2026-09-14에 규칙·근거 폴더·QC 원본 폴더와 대조했다. 기대기 전에 다시 확인하고, 사용자가 결정하면 [rules_zstack.md](rules_zstack.md)로 옮긴다.
 
-**The rig collection tool writes wrong manifests.** On 2026-09-11 it wrote
-`zstack_imaging` for five single-plane recordings and left Z start/end empty on
-four stacks whose header has them. Until the tool is fixed, check every new
-bench2p manifest against its header.
+**장비의 수집 도구가 manifest를 잘못 쓴다.** 2026-09-11에 단일 평면 촬영 다섯 개에 `zstack_imaging`을 썼고, 헤더에 Z 시작·끝 값이 있는 스택 네 개에서 그 값을 비워 두었다. 도구가 고쳐질 때까지 새 bench2p manifest는 모두 헤더와 대조한다.
 
-**Measure thorlabs_10x_0.5 on the next cohort.** Operator decision, 2026-09-12.
-Until then, say "substituted" rather than "measured" in any claim that depends
-on it. The acquisition takes about four minutes:
+**다음 동물 묶음에서 thorlabs_10x_0.5를 측정한다.** 실험자 결정(2026-09-12). 그때까지 이 렌즈에 기대는 주장에는 "측정"이 아니라 "대체(substituted)"라고 쓴다. 촬영은 4분쯤 걸린다.
 
 ```bash
-# four or five single-plane recordings, same field, stage moved in X only,
-# steps of roughly half a field, nothing else touched. Then:
+# 같은 시야에서 단일 평면 촬영 4–5개, 스테이지는 X로만 시야 절반쯤씩 이동,
+# 다른 것은 건드리지 않는다. 그 다음:
 python3 src/measure_fov_size.py \
     --data-root <root> --animal <id> --date <date> \
     --scans <five scan ids> --objective thorlabs_10x_0.5 \
     --output fov_size_calibration/<date>_bench2p_thorlabs-10x-0.5
 ```
 
-It reproduces the 2026-09-11 result exactly on the original series, so a
-matching answer there validates the run.
+이 명령은 원래 촬영 묶음에서 2026-09-11 결과를 그대로 재현하므로, 거기서 같은 답이 나오면 실행이 검증된다.
 
-**Why the September decline happened.** Usable depth tracks objective NA
-(164–202 µm at NA 0.8, 35 µm at NA 0.5, 0–26 µm at NA 0.3), and aeltona's NA 0.8
-stack on the same rig on the same day as jisooj's NA 0.3 stacks makes that
-nearly controlled. **But the collapse predates the objective change**: 2026-09-08
-already lost most of its depth on the same NA 0.5 objective that gave 134 µm a
-week earlier. Two factors, and neither explains the other. Separating them needs
-the same field imaged twice on one day with two objectives.
+**9월에 쓸 수 있는 깊이가 줄어든 이유.** 쓸 수 있는 깊이는 대물렌즈 NA를 따라간다(NA 0.8에서 164–202 µm, NA 0.5에서 35 µm, NA 0.3에서 0–26 µm). 같은 날 같은 장비에서 aeltona의 NA 0.8 스택과 jisooj의 NA 0.3 스택이 있어 거의 통제된 비교다. **하지만 깊이 감소는 대물렌즈 교체보다 먼저 시작됐다.** 2026-09-08에 이미, 일주일 전 134 µm를 보여 준 같은 NA 0.5 대물렌즈에서 깊이 대부분을 잃었다. 두 요인이 있고 어느 쪽도 다른 쪽을 설명하지 못한다. 분리하려면 같은 시야를 같은 날 두 대물렌즈로 찍어야 한다.
 
-**Whether the streaking is optics or motion, per stack.** At NA 0.3 the axial
-PSF is 16.8 µm — about eight planes at a 2 µm step — so streaking of that extent
-is optics. At NA 0.5 it is 5.9 µm, so the 2026-08-27 streaking across ~198 µm is
-real motion. The discriminator is that a cell's lateral centroid versus z does
-not depend on PSF width: centroid wander measures motion, axial FWHM measures
-optics. Not yet implemented.
+**스택별 줄무늬가 광학 때문인지 움직임 때문인지.** NA 0.3에서 축 방향 PSF는 16.8 µm로, 2 µm 간격이면 평면 약 8개다. 그 정도 길이의 줄무늬는 광학이다. NA 0.5에서는 5.9 µm라 2026-08-27의 약 198 µm 줄무늬는 실제 움직임이다. 구분 방법: 세포의 z별 가로 중심 위치는 PSF 폭과 무관하다. 중심 위치의 흔들림은 움직임을, 축 방향 반치폭(FWHM)은 광학을 잰다. 아직 구현하지 않았다.
