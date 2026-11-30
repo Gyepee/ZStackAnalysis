@@ -39,8 +39,8 @@ render takes the resulting JSON with --channel-evidence, so the choice is
 recorded against the session it was measured on.
 
     python3 src/measure_channel_selection.py \
-        --runs results/collab/aeltona/build_multichannel_volume/<id>/volumes \
-        --output results/collab/aeltona/measure_channel_selection/<id>
+        --runs outputs/collab/aeltona/build_multichannel_volume/<id>/volumes \
+        --output outputs/collab/aeltona/measure_channel_selection/<id>
 """
 
 from __future__ import annotations

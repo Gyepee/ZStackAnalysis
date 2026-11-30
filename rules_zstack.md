@@ -18,7 +18,7 @@
 
 **과거 결과는 지우고 방법만 남겼다.** 잘못된 XY 보정으로 계산한 분석 실행 8 GB를 삭제했다. 피해 가며 읽는 것보다 다시 계산하는 편이 싸다. 실제로 실행된 모듈 세 개는 `src/frozen_pipeline/`에 옮겨 고정했고, 그 폴더의 나머지는 출력물이었다.
 
-**코드는 `src/`, 출력은 `results/` 또는 `scratch/` 아래 `<script>/<animal>_<date>_<label>/`, FOV 크기 측정은 `fov_size_calibration/<date>_<rig>_<objective>/`에 둔다.** `src/output_rules.py`가 강제하고 규칙은 README에 있다. (2026-09-14에 `scripts/`·`runs/`에서 바꿈.)
+**코드는 `src/`, 출력은 `outputs/` 또는 `scratch/` 아래 `<script>/<animal>_<date>_<label>/`, FOV 크기 측정은 `fov_size_calibration/<date>_<rig>_<objective>/`에 둔다.** `src/output_rules.py`가 강제하고 규칙은 README에 있다. (2026-09-14에 `scripts/`·`runs/`에서 바꿈.)
 
 **thorlabs_10x_0.5는 `assumed`가 아니라 `substituted`다.** 이 렌즈의 픽셀 크기는 측정한 nikon_10x_0.3 값을 대신 쓴 것이다. 같은 200 mm 튜브 렌즈에 붙은 공칭 10× 대물렌즈 둘은 시야가 같아야 한다는 근거다. 2026-09-08까지 jisooj의 모든 bench2p 촬영이 이 값에 의존한다.
 
@@ -32,7 +32,7 @@
 
 ## 2026-09-15 확정
 
-**공동 연구자 데이터는 별도 결과 폴더 `results|scratch/collab/<operator>/<script>/<animal>_<date>_<label>/`에 둔다**(aeltona, yoshikih). jisooj 데이터와 섞이지 않도록 `src/output_rules.py`가 서로의 폴더에 쓰는 것을 막는다. ROS-2349 폴더 세 개는 내용 그대로 옮겼다. 출처 기록에는 옛 절대 경로가 남아 있지만 렌더러가 출처 파일 옆에서 찾아 해결한다. 공동 연구자 데이터의 촬영 신원은 `src/collab_sessions/<animal>_<date>_<operator>.json`에 선언하고, 채널과 표지의 대응은 촬영마다 측정한다(`measure_channel_selection.py`). 다른 촬영에서 가져오지 않는다.
+**공동 연구자 데이터는 별도 결과 폴더 `outputs|scratch/collab/<operator>/<script>/<animal>_<date>_<label>/`에 둔다**(aeltona, yoshikih). jisooj 데이터와 섞이지 않도록 `src/output_rules.py`가 서로의 폴더에 쓰는 것을 막는다. ROS-2349 폴더 세 개는 내용 그대로 옮겼다. 출처 기록에는 옛 절대 경로가 남아 있지만 렌더러가 출처 파일 옆에서 찾아 해결한다. 공동 연구자 데이터의 촬영 신원은 `src/collab_sessions/<animal>_<date>_<operator>.json`에 선언하고, 채널과 표지의 대응은 촬영마다 측정한다(`measure_channel_selection.py`). 다른 촬영에서 가져오지 않는다.
 
 ## 다시 찾아낼 필요 없는 것들
 

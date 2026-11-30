@@ -475,7 +475,8 @@ def main() -> int:
     if args.output.exists() and any(args.output.iterdir()):
         raise SystemExit(f"output is not empty; preserve it and choose a new label: {args.output}")
 
-    run_dirs = sorted(d for d in args.volume_root.iterdir() if d.is_dir())
+    run_dirs = sorted(d for d in args.volume_root.iterdir()
+                      if d.is_dir() and (d / "provenance.json").is_file())
     if not run_dirs:
         raise SystemExit(f"no volume runs found in {args.volume_root}")
     results = [render_one(d, args.output, methods) for d in run_dirs]

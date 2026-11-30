@@ -282,7 +282,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-root", type=Path, required=True,
                         help="run directory to write volumes into, "
-                             "results/build_volumes/<animal>_<date>_<label>")
+                             "outputs/build_volumes/<animal>_<date>_<label>")
     parser.add_argument("--scans", nargs="*", default=SCANS)
     parser.add_argument("--data-root", type=Path, default=DATA_ROOT)
     parser.add_argument("--animal", default=ANIMAL)

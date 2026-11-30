@@ -14,8 +14,8 @@ Z-stack 작업 전에는 장비 사실(`facts_rig.md`)을 읽는다. FOV 크기 
 
 ## 위치와 출력
 
-- 폴더 구성과 실행·출력 규칙은 README.md(「무엇이 어디 있나」, 「실행·출력 규칙」)에 있다. 코드는 `src/`, 출력은 `results|scratch/<script>/<animal>_<date>_<label>/`이며 `src/output_rules.py`가 강제한다.
-- 다른 실험자(aeltona, yoshikih)의 데이터는 `results|scratch/collab/<operator>/<script>/…`에만 둔다. FOV 크기 측정은 `fov_size_calibration/<date>_<rig>_<objective>/`에 둔다.
+- 폴더 구성과 실행·출력 규칙은 README.md(「무엇이 어디 있나」, 「실행·출력 규칙」)에 있다. 코드는 `src/`, 출력은 `outputs|scratch/<script>/<animal>_<date>_<label>/`이며 `src/output_rules.py`가 강제한다.
+- 다른 실험자(aeltona, yoshikih)의 데이터는 `outputs|scratch/collab/<operator>/<script>/…`에만 둔다. FOV 크기 측정은 `fov_size_calibration/<date>_<rig>_<objective>/`에 둔다.
 - 결정 사항은 `rules_zstack.md`, 열린 질문은 `questions_open.md`에 있다.
 - 개발 중 실행·그림·실험 방법은 이 부처에 둔다. LabGraph에는 개발 산출물을 쓰지 않고, 골라서 시험을 마친 최종 결과만 넘긴다.
 

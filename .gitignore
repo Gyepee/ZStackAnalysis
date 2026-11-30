@@ -1,7 +1,9 @@
 # analysis outputs — large, regenerated from src/ (see README: 실행·출력 규칙)
-results/
+
 scratch/
 runs/
 __pycache__/
 *.py[cod]
 .venv/
+
+outputs/

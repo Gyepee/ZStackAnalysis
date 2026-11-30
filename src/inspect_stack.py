@@ -79,7 +79,7 @@ def main() -> int:
     parser.add_argument("--scan", default="scan9G25Q5Z6")
     parser.add_argument("--volume-root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True,
-                        help="results/inspect_stack/<animal>_<date>_<scan>/")
+                        help="outputs/inspect_stack/<animal>_<date>_<scan>/")
     parser.add_argument("--slab-um", type=float, default=40.0,
                         help="thickness in Y of the X-Z side view slab")
     args = parser.parse_args()
